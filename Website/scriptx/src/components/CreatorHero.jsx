@@ -15,7 +15,7 @@ export default function CreatorHero({ onWatchVideo, onEnrollClick }) {
   const [isHoveredKnob, setIsHoveredKnob] = useState(false);
 
   return (
-    <section className="relative pt-20 pb-24 md:pt-28 md:pb-32 overflow-hidden bg-[#EDEEEC]">
+    <section className="relative pt-20 pb-24 md:pt-28 md:pb-32 overflow-hidden bg-cross-grid">
       
       {/* Background radial atmosphere with brand violet & gold */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-gradient-to-b from-[#40108c]/12 via-[#f3c72b]/6 to-transparent rounded-full blur-3xl pointer-events-none -z-10" />
@@ -147,68 +147,44 @@ export default function CreatorHero({ onWatchVideo, onEnrollClick }) {
             <div className="flex items-center gap-2 text-xs">
               <span className="font-headline font-black text-sm tracking-tight text-[#111418]">ScriptX</span>
               <span className="text-neutral-400">|</span>
-              <span className="text-[#40108c] font-bold">Personal Branding & Digital Marketing</span>
+              <span className="text-[#40108c] font-bold">Done-For-You Authority Engine</span>
             </div>
           </div>
 
           {/* Master Headline */}
-          <h1 className="font-headline text-4xl sm:text-6xl md:text-7xl lg:text-[76px] text-[#111418] leading-[1.04] tracking-tight mb-7">
-            Make your personal brand your company's <br />
-            <span className="font-serif-display italic font-normal tracking-normal text-[#111418] marker-highlight">
-              greatest growth engine.
+          <h1 className="font-headline font-black text-3xl sm:text-6xl md:text-7xl lg:text-[76px] text-[#111418] leading-[1.08] tracking-tight mb-6">
+            Become the Undisputed <br />
+            <span className="font-serif-display italic font-normal tracking-normal text-[#5B21B6]">
+              Category Leader in Your <br />Industry.
             </span>
           </h1>
 
-          {/* Subtext explaining the 10, 15, 20 video packages */}
-          <p className="text-base sm:text-lg md:text-xl text-[#6B7280] font-normal leading-relaxed max-w-2xl mx-auto mb-8">
-            ScriptX scripts, films, and edits <strong>10 to 20 cinematic videos per month</strong> with 1 to 3 custom studio backgrounds. We turn CEOs, doctors, and tech founders into undisputed market authorities in just <strong>2 hours a month</strong>.
+          {/* Subtext */}
+          <p className="text-base sm:text-lg md:text-xl text-[#475569] font-normal leading-relaxed max-w-2xl mx-auto mb-8">
+            People buy from voices they trust—not faceless logos. We turn busy founders, doctors, and tech leaders into high-trust industry authorities, delivering <strong className="font-bold text-[#0F172A]">10 to 20 studio-grade videos every month</strong> in just <mark className="bg-[#FEF08A] text-[#0F172A] font-semibold px-1.5 py-0.5 rounded-sm">2 hours of your time.</mark>
           </p>
 
-          {/* Package Highlight Pill */}
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-10 text-xs">
-            <span className="px-3.5 py-1.5 rounded-full bg-white border border-black/10 text-[#111418] font-bold shadow-xs">
-              📹 10 Videos — ₹40K (1 Background)
-            </span>
-            <span className="px-3.5 py-1.5 rounded-full btn-brand-gradient text-white font-bold shadow-md">
-              ★ 15 Videos — ₹60K (2 Backgrounds)
-            </span>
-            <span className="px-3.5 py-1.5 rounded-full bg-white border border-black/10 text-[#111418] font-bold shadow-xs">
-              🔥 20 Videos — ₹80K (3 Backgrounds)
-            </span>
-          </div>
-
-          {/* Signature Action Buttons with #40108c & #f3c72b gradient */}
+          {/* Signature Action Buttons */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10">
-            
-            {/* Signature Pill with Knob */}
-            <a
-              href="#pricing"
-              onClick={onEnrollClick}
-              onMouseEnter={() => setIsHoveredKnob(true)}
-              onMouseLeave={() => setIsHoveredKnob(false)}
-              className="relative flex items-center p-1.5 pl-2 pr-7 rounded-full bg-white shadow-[0_12px_32px_rgba(0,0,0,0.12)] border border-black/5 text-[#111418] font-headline font-bold text-sm tracking-tight group hover:scale-[1.02] active:scale-[0.98] transition-all duration-300"
-            >
-              <div 
-                className={`w-10 h-10 rounded-full btn-brand-gradient text-white flex items-center justify-center transition-all duration-300 shadow-md ${
-                  isHoveredKnob ? 'translate-x-1 rotate-12 scale-105' : ''
-                }`}
-              >
-                <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-              </div>
-              <span className="ml-3.5 text-sm sm:text-base">
-                View Video Packages (40K - 80K) &rarr;
-              </span>
-            </a>
 
-            {/* Watch Video Ghost White Pill */}
+            {/* Book Strategy Call Button */}
+            <button
+              onClick={onEnrollClick}
+              className="w-full sm:w-auto flex items-center justify-center gap-2 px-7 py-3.5 sm:px-8 sm:py-4 rounded-full bg-[#5B21B6] hover:bg-[#4C1D95] text-white font-bold text-sm sm:text-base shadow-lg shadow-[#5B21B6]/25 hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+            >
+              <span>Book a Free Strategy Call</span>
+              <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+            </button>
+
+            {/* Watch Client Reels Pill */}
             <button
               onClick={onWatchVideo}
-              className="flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-white/70 hover:bg-white text-[#111418] font-semibold text-sm border border-black/5 shadow-sm hover:shadow transition-all duration-200"
+              className="w-full sm:w-auto flex items-center justify-center gap-2.5 px-6 py-3.5 sm:px-7 sm:py-4 rounded-full bg-white hover:bg-neutral-50 text-[#111418] font-semibold text-sm sm:text-base border border-neutral-200/90 shadow-sm hover:shadow transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
             >
-              <div className="w-6 h-6 rounded-full bg-[#40108c]/10 flex items-center justify-center text-[#40108c]">
-                <Play className="w-3 h-3 fill-current ml-0.5" />
+              <div className="w-5 h-5 rounded-full border-[1.5px] border-[#5B21B6] flex items-center justify-center text-[#5B21B6]">
+                <Play className="w-2.5 h-2.5 fill-[#5B21B6] ml-0.5" />
               </div>
-              <span>Watch Video Samples</span>
+              <span>Watch Client Reels</span>
             </button>
 
           </div>
