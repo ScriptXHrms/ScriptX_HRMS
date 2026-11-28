@@ -140,21 +140,6 @@ export default function CreatorFaq() {
                 </button>
               ))}
             </div>
-
-            {/* Direct WhatsApp Help Card */}
-            <div className="p-4 rounded-2xl bg-white border border-black/5 shadow-sm text-xs text-neutral-600">
-              <span className="font-bold text-[#111418] block mb-1">Have a specific question about your brand?</span>
-              <p className="text-[11px] text-neutral-500 mb-3">Chat directly with our Creative Director on WhatsApp.</p>
-              <a
-                href="https://wa.me/917604829279?text=Hi%20ScriptX%2C%20I%20have%20questions%20about%20your%20Personal%20Branding%20video%20packages%20(40k%20-%2080k)"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-2.5 px-4 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold flex items-center justify-center gap-2 hover:bg-emerald-100 transition-colors text-xs"
-              >
-                <MessageCircle className="w-4 h-4 text-emerald-600" />
-                <span>Chat on WhatsApp &rarr;</span>
-              </a>
-            </div>
           </div>
 
           {/* Right Column: Natural document flow beside sticky left */}
