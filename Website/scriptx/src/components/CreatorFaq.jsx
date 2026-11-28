@@ -101,7 +101,7 @@ export default function CreatorFaq() {
     : faqs.filter(f => f.category === activeCategory);
 
   return (
-    <section id="faq" className="py-24 md:py-36 bg-[#F4F4F2] border-t border-black/5 overflow-hidden">
+    <section id="faq" className="py-24 md:py-36 bg-[#F4F4F2] border-t border-black/5 relative">
       <div className="max-w-[1140px] mx-auto px-4 sm:px-6">
         
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
@@ -157,11 +157,10 @@ export default function CreatorFaq() {
             </div>
           </div>
 
-          {/* Right Scrollable List: Paged scrollable container beside sticky left */}
-          <div className="lg:col-span-7 max-h-[700px] overflow-y-auto pr-2 sm:pr-3 space-y-3.5 scrollbar-thin">
+          {/* Right Column: Natural document flow beside sticky left */}
+          <div className="lg:col-span-7 space-y-3.5">
             <div className="text-[11px] font-mono text-neutral-400 mb-2 uppercase tracking-wider flex items-center justify-between">
               <span>Showing {filteredFaqs.length} Questions</span>
-              <span>Scroll to view all &darr;</span>
             </div>
 
             {filteredFaqs.map((faq, idx) => {
