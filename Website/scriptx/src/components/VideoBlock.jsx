@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 
 import video5 from '../assets/videos/video_5.mp4';
+import videoShowcaseThumb from '../assets/video_showcase_thumb.jpg';
 
 export default function VideoBlock({ onEnrollClick }) {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -39,27 +40,27 @@ export default function VideoBlock({ onEnrollClick }) {
   };
 
   return (
-    <section className="py-20 md:py-28 bg-[#F4F4F2] border-t border-black/5 overflow-hidden">
+    <section id="production" className="pt-16 md:pt-20 pb-8 md:pb-10 bg-[#F4F4F2] border-t border-black/5 overflow-hidden">
       <div className="max-w-[1120px] mx-auto px-4 sm:px-6">
         
         {/* Headline with Gold Underline */}
         <div className="text-center max-w-3xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white shadow-xs border border-black/5 text-[#40108c] text-xs font-semibold uppercase tracking-wider mb-3">
+          {/* <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white shadow-xs border border-black/5 text-[#40108c] text-xs font-semibold uppercase tracking-wider mb-3">
             <span className="w-2 h-2 rounded-full bg-[#f3c72b] animate-pulse"></span>
             <span>Master Video Production</span>
-          </div>
+          </div> */}
 
           <h2 className="font-headline text-3xl sm:text-5xl text-[#111418] tracking-tight leading-tight">
-            Built for executive authority.{' '}
+            One conversation.{' '}
             <span className="relative inline-block">
-              <span className="relative z-10">Tailored to your industry.</span>
+              <span className="relative z-10">A month of market authority.</span>
               <svg className="absolute -bottom-2 left-0 w-full h-3 text-[#f3c72b]" viewBox="0 0 200 12" fill="none" preserveAspectRatio="none">
                 <path d="M 0 6 Q 100 12 200 6" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
               </svg>
             </span>
           </h2>
           <p className="text-sm sm:text-base text-neutral-600 mt-4 max-w-xl mx-auto">
-            We turn complex engineering breakthroughs and software metrics into viral reels and high-converting B2B LinkedIn videos.
+            No memorized scripts. We host, shoot, and produce your flagship podcast—turning one 60-minute conversation into 20+ scroll-stopping clips.
           </p>
         </div>
 
@@ -69,6 +70,7 @@ export default function VideoBlock({ onEnrollClick }) {
           <video
             ref={videoRef}
             src={video5}
+            poster={videoShowcaseThumb}
             playsInline
             controls={isPlaying}
             muted={isMuted}
@@ -78,27 +80,36 @@ export default function VideoBlock({ onEnrollClick }) {
             className="w-full h-full object-cover object-center scale-[1.02] transition-transform duration-300"
           />
 
-          {/* Paused state overlay */}
+          {/* Paused state overlay with custom thumbnail image */}
           {!isPlaying && (
             <div 
               onClick={togglePlay}
-              className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/30 flex flex-col items-center justify-center text-center p-6 cursor-pointer"
+              className="absolute inset-0 z-10 cursor-pointer overflow-hidden"
             >
-              <button 
-                onClick={(e) => {
-                  e.stopPropagation();
-                  togglePlay();
-                }}
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-full btn-brand-gradient text-white flex items-center justify-center shadow-2xl hover:scale-110 active:scale-95 transition-all duration-300 border border-[#f3c72b]/50 cursor-pointer"
-              >
-                <Play className="w-6 h-6 sm:w-8 sm:h-8 fill-current ml-1 text-white" />
-              </button>
-              <p className="text-white font-headline font-bold text-base sm:text-xl mt-4">
-                Watch: ScriptX Executive Production Showcase
-              </p>
-              <span className="text-xs text-[#f3c72b] font-mono mt-1">
-                Official Production Showcase Video • Produced by ScriptX
-              </span>
+              <img 
+                src={videoShowcaseThumb} 
+                alt="ScriptX Executive Production Showcase" 
+                className="w-full h-full object-cover object-center scale-[1.02] transition-transform duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col items-center justify-center text-center p-6 transition-all duration-300">
+                <button 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    togglePlay();
+                  }}
+                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-full btn-brand-gradient text-white flex items-center justify-center shadow-2xl hover:scale-110 active:scale-95 transition-all duration-300 border border-[#f3c72b]/50 cursor-pointer"
+                >
+                  <Play className="w-6 h-6 sm:w-8 sm:h-8 fill-current ml-1 text-white" />
+                </button>
+                {/* <div className="mt-4 px-4 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/10 max-w-fit mx-auto">
+                  <p className="text-white font-headline font-semibold text-sm sm:text-base">
+                    Watch: ScriptX Executive Production Showcase
+                  </p>
+                </div>
+                <span className="text-xs text-[#f3c72b] font-mono mt-2 drop-shadow-sm">
+                  Official Production Showcase Video • Produced by ScriptX
+                </span> */}
+              </div>
             </div>
           )}
 
@@ -129,7 +140,7 @@ export default function VideoBlock({ onEnrollClick }) {
           </div>
 
           {/* Bottom Floating Creator Chip */}
-          <div className="absolute bottom-4 left-4 right-4 hidden sm:flex items-center justify-between gap-3 p-3 rounded-2xl bg-black/80 backdrop-blur-md border border-white/10 text-white z-10">
+          {/* <div className="absolute bottom-4 left-4 right-4 hidden sm:flex items-center justify-between gap-3 p-3 rounded-2xl bg-black/80 backdrop-blur-md border border-white/10 text-white z-10">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#40108c] to-[#f3c72b] p-0.5">
                 <img 
@@ -159,25 +170,8 @@ export default function VideoBlock({ onEnrollClick }) {
                 <ArrowRight className="w-3.5 h-3.5" />
               </a>
             </div>
-          </div>
+          </div> */}
 
-        </div>
-
-        {/* Price Strip Ribbon below Video */}
-        <div className="mt-8 max-w-4xl mx-auto rounded-2xl bg-white p-4 shadow-paper border border-black/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#f3c72b] animate-ping"></span>
-            <span className="font-headline font-bold text-sm text-[#111418]">ScriptX Retainers:</span>
-            <span className="px-2.5 py-1 rounded-md bg-neutral-100 text-[#111418] font-bold">10 Videos (40K)</span>
-            <span className="px-2.5 py-1 rounded-md bg-[#40108c]/10 text-[#40108c] font-bold">15 Videos (60K)</span>
-            <span className="px-2.5 py-1 rounded-md bg-[#40108c]/20 text-[#40108c] font-bold">20 Videos (80K)</span>
-          </div>
-
-          <div className="flex items-center gap-3 text-neutral-500">
-            <span>Includes 1-3 Studio Background Changes</span>
-            <span>•</span>
-            <span className="text-[#40108c] font-semibold">100% Done-For-You</span>
-          </div>
         </div>
 
       </div>

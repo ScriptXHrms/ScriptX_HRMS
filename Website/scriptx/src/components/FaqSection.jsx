@@ -7,7 +7,7 @@ export default function FaqSection({ onOpenAuditModal: _onOpenAuditModal }) {
   const faqs = [
     {
       q: 'How much time is realistically required from the founder each week?',
-      a: 'Only 45 minutes once per week. During our structured Monday Zoom sprint, our executive editorial director interviews you to extract your real stories, contrarian perspectives, and strategic insights. Our team handles 95% of the heavy lifting—ghostwriting, video editing, graphic design, and platform scheduling.'
+      a: 'Only 45 minutes once per week. During our structured Monday Zoom sprint, our executive editorial director interviews you to extract your real stories, contrarian perspectives, and strategic insights. Our team handles 95% of the heavy lifting ghostwriting, video editing, graphic design, and platform scheduling.'
     },
     {
       q: 'Why should I invest in Personal Branding over running paid ads alone?',

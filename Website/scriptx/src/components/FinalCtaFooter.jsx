@@ -1,65 +1,63 @@
 import React from 'react';
-import { ArrowRight, Sparkles } from 'lucide-react';
-import { LinkedInIcon, TwitterXIcon, InstagramIcon, YouTubeIcon } from './Icons';
+import { ArrowRight, Phone, Mail } from 'lucide-react';
+import { LinkedInIcon, TwitterXIcon, InstagramIcon, YouTubeIcon, WhatsAppIcon } from './Icons';
 import scriptxLogo from '../assets/scriptx-logo.jpeg';
 
 export default function FinalCtaFooter({ onEnrollClick }) {
   return (
-    <footer className="bg-[#EDEEEC] text-[#111418] relative overflow-hidden pt-24 pb-12 border-t border-black/10">
-      
-      {/* Huge Typographic "2027" in Background (Subtle Paper Watermark) */}
-      <div className="absolute top-10 left-1/2 -translate-x-1/2 font-headline font-black text-[180px] sm:text-[280px] md:text-[360px] text-black/[0.04] select-none pointer-events-none leading-none -z-0">
-        2027
-      </div>
-
-      {/* Atmospheric Ambient Light in soft violet & gold */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[350px] bg-[#40108c]/5 rounded-full blur-[160px] pointer-events-none" />
-      <div className="absolute top-1/2 right-1/4 w-[400px] h-[300px] bg-[#f3c72b]/10 rounded-full blur-[150px] pointer-events-none" />
-
+    <footer id="contact" className="bg-[#EDEEEC] text-[#111418] relative overflow-hidden pt-4 pb-12">
       <div className="max-w-[1140px] mx-auto px-4 sm:px-6 relative z-10">
         
-        {/* Main Final CTA Card */}
-        <div className="text-center max-w-3xl mx-auto mb-24">
+        {/* Main Final Dark CTA Card matching Image 1 */}
+        <div className="relative rounded-[32px] bg-[#0A0713] text-white p-8 sm:p-14 md:p-20 overflow-hidden border border-white/10 shadow-2xl text-center mb-16">
           
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-black/10 text-[#40108c] text-xs font-semibold mb-6 shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-[#f3c72b]" />
-            <span>Limited Client Onboarding Slots Active</span>
+          {/* Ambient Glows */}
+          <div className="absolute -top-24 right-0 w-[450px] h-[450px] bg-[#6D28D9]/25 rounded-full blur-[120px] pointer-events-none" />
+          <div className="absolute -bottom-24 left-0 w-[380px] h-[380px] bg-[#4338CA]/20 rounded-full blur-[120px] pointer-events-none" />
+
+          {/* Pill Badge */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-amber-400/30 text-amber-200 text-xs font-semibold mb-8 backdrop-blur-md">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+            <span>4 Onboarding Spots Available This Month</span>
           </div>
 
-          <h2 className="font-headline text-4xl sm:text-6xl md:text-7xl text-[#111418] tracking-tight leading-[1.08] mb-6">
-            Stop being the <br />
-            <span className="relative inline-block text-neutral-500">
-              <span className="line-through decoration-[#40108c] decoration-4">best-kept secret</span>
-              {/* Violet/Gold Handwritten Annotation with Arrow */}
-              <span className="absolute -top-6 -right-14 sm:-right-24 font-handwriting text-2xl sm:text-3xl text-[#40108c] rotate-12 whitespace-nowrap font-bold">
-                market leader! ↗
-              </span>
+          {/* Headline */}
+          <h2 className="font-headline text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white leading-[1.12] mb-5">
+            Your Competitors Are Already <br />
+            <span className="font-serif-display italic font-normal text-white">
+              Taking Your Market Share.
             </span>
           </h2>
 
-          <p className="text-[#6B7280] text-base sm:text-lg leading-relaxed max-w-xl mx-auto mb-10">
-            In 2027, the founders with iconic personal brands will command 80% of industry trust. Partner with ScriptX to produce 10, 15, or 20 high-production videos every month.
+          {/* Subtitle */}
+          <p className="text-neutral-400 text-xs sm:text-sm md:text-base max-w-2xl mx-auto leading-relaxed mb-9">
+            The best-known leader always beats the best-kept secret. Partner with ScriptX to build an undeniable personal brand that attracts inbound clients, talent, and investors on autopilot.
           </p>
 
-          {/* Luxury Brand Gradient Button */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <a
-              href="#pricing"
+          {/* Action Buttons */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 relative z-10">
+            <button
               onClick={onEnrollClick}
-              className="px-8 py-4 rounded-full btn-brand-gradient text-white font-headline font-bold text-base tracking-tight shadow-xl hover:scale-105 active:scale-95 transition-all duration-300 flex items-center gap-2.5 border border-[#f3c72b]/70 cursor-pointer"
+              className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-xs sm:text-sm tracking-tight shadow-lg shadow-purple-900/50 hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
-              <span>Explore Retainers (40K - 80K/mo)</span>
-              <ArrowRight className="w-5 h-5 stroke-[2.5]" />
+              <span>Book Your 1-on-1 Strategy Call</span>
+              <span>&rarr;</span>
+            </button>
+            <a
+              href="https://wa.me/917604829279?text=Hi%20ScriptX%2C%20I%20would%20like%20to%20learn%20more%20about%20your%20executive%20personal%20branding%20packages."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-[#18181B] hover:bg-[#27272A] text-white text-xs sm:text-sm border border-white/10 hover:border-white/20 transition-all flex items-center justify-center gap-2 cursor-pointer backdrop-blur-sm"
+            >
+              <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
+              <span>Chat on WhatsApp</span>
             </a>
           </div>
 
-          <p className="text-xs text-neutral-500 font-mono mt-4">
-            ⚡ 10 Videos (40K) • 15 Videos (60K) • 20 Videos (80K) • 1 to 3 Studio Backgrounds
-          </p>
         </div>
 
         {/* Footer Navigation & Social Links with ScriptX Logo */}
-        <div className="pt-12 border-t border-black/10 flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-neutral-600">
+        <div className="pt-8 border-t border-black/10 flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-neutral-600">
           
           {/* Logo & Tag */}
           <div className="flex items-center gap-3">
@@ -70,10 +68,10 @@ export default function FinalCtaFooter({ onEnrollClick }) {
             />
             <div>
               <span className="font-headline font-bold text-[#111418] text-base block tracking-tight">
-                ScriptX
+                ScriptX Private Limited 
               </span>
               <span className="text-[11px] text-neutral-500">
-                Done-For-You Personal Branding & Digital Marketing Agency
+                Personal Branding & Digital Marketing Agency
               </span>
             </div>
           </div>
@@ -99,7 +97,7 @@ export default function FinalCtaFooter({ onEnrollClick }) {
               <TwitterXIcon className="w-4 h-4" />
             </a>
             <a
-              href="https://instagram.com"
+              href="https://www.instagram.com/scriptx2026"
               target="_blank"
               rel="noopener noreferrer"
               className="w-8 h-8 rounded-full bg-white hover:bg-neutral-100 text-neutral-600 hover:text-[#40108c] border border-black/10 shadow-xs flex items-center justify-center transition-colors"
@@ -118,13 +116,23 @@ export default function FinalCtaFooter({ onEnrollClick }) {
             </a>
           </div>
 
-          {/* Legal Links */}
-          <div className="flex items-center gap-4 text-[11px]">
-            <a href="#" className="hover:text-black transition-colors">Privacy Policy</a>
-            <span>•</span>
-            <a href="#" className="hover:text-black transition-colors">Terms of Retainer</a>
-            <span>•</span>
-            <a href="#" className="hover:text-black transition-colors">Client NDA Guarantee</a>
+          {/* Contact Links */}
+          <div className="flex items-center gap-3.5 text-[11px] text-neutral-600">
+            <a 
+              href="tel:+917604829279" 
+              className="hover:text-[#40108c] hover:underline transition-colors font-medium cursor-pointer flex items-center gap-1.5 group"
+            >
+              <Phone className="w-3.5 h-3.5 text-neutral-400 group-hover:text-[#40108c] transition-colors" />
+              <span>+91 7604 829 279</span>
+            </a>
+            <span className="text-neutral-300">•</span>
+            <a 
+              href="mailto:admin@script-x.in" 
+              className="hover:text-[#40108c] hover:underline transition-colors font-medium cursor-pointer flex items-center gap-1.5 group"
+            >
+              <Mail className="w-3.5 h-3.5 text-neutral-400 group-hover:text-[#40108c] transition-colors" />
+              <span>admin@script-x.in</span>
+            </a>
           </div>
 
         </div>

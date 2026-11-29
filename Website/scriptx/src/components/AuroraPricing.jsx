@@ -23,10 +23,9 @@ export default function AuroraPricing({ onOpenBooking, selectedPlan: externalPla
       deliverables: [
         '10 High-Retention Scripted Videos / Month',
         '1 Distinct Cinematic Background Setup',
+        'Minimum Guaranteed',
         '100% Done-For-You Executive Scriptwriting & Storyboards',
         'Studio-Grade Editing: Dynamic Cuts, Sound FX & Motion Captions',
-        'Custom Click-Optimized Thumbnails & Creative Covers',
-        'Publishing on LinkedIn + Instagram + YouTube Shorts',
         'Bi-Weekly Strategic Analytics & Reach Review'
       ]
     },
@@ -45,8 +44,7 @@ export default function AuroraPricing({ onOpenBooking, selectedPlan: externalPla
         '2 Distinct Background Changes (Multi-Angle Aesthetic)',
         'Everything in 10-Video Plan +',
         'Viral Hook Vault: Tailored 3-Second Scroll-Stopping Openers',
-        'Custom 2D/3D Motion Graphic Overlays & Brand Graphics',
-        'Direct Message (DM) Inbound Lead Capture Playbook',
+        '10K guaranteed for 3 months.',
         'Dedicated Senior Content Director & Priority Turnaround'
       ]
     },
@@ -63,10 +61,10 @@ export default function AuroraPricing({ onOpenBooking, selectedPlan: externalPla
       deliverables: [
         '20 High-Retention Scripted Videos / Month (Daily Mon-Fri)',
         '3 Distinct Background Changes (Full Visual Variety)',
-        'Everything in 15-Video Plan +',
+        'Everything in 20 Video Plan +',
         'Podcast / Fireside Interview Video Repurposing',
-        'Omnichannel Funnel Integration (LinkedIn, IG, YT Shorts, X)',
-        'Inbound Sales Pipeline Tracking & Monthly Attribution',
+        '30K guaranteed for 3 months.',
+        'Sales Funnel & Business Strategy Growth',
         '24/7 VIP WhatsApp Priority Lane with Agency Founders'
       ]
     }
@@ -85,7 +83,7 @@ export default function AuroraPricing({ onOpenBooking, selectedPlan: externalPla
   };
 
   return (
-    <section id="pricing" className="py-24 md:py-36 bg-[#F4F4F2] relative overflow-hidden text-[#111418] border-t border-black/5">
+    <section id="pricing" className="pt-8 md:pt-12 pb-20 md:pb-28 bg-[#F4F4F2] relative overflow-hidden text-[#111418] border-t border-black/5">
       
       {/* Background Soft Atmospheric Ambient Lights in Light Violet & Gold */}
       <div className="absolute top-1/4 left-1/4 w-[650px] h-[550px] bg-[#40108c]/6 rounded-full blur-[160px] pointer-events-none -z-10" />
@@ -95,23 +93,23 @@ export default function AuroraPricing({ onOpenBooking, selectedPlan: externalPla
         
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-14">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-black/10 text-[#40108c] text-xs font-semibold mb-4 shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-[#f3c72b]" />
+          {/* <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-black/10 text-[#40108c] text-xs font-semibold mb-4 shadow-xs">
             <span>TRANSPARENT AGENCY PACKAGES • SCRIPTX RETAINERS</span>
-          </div>
+          </div> */}
 
-          <h2 className="font-headline text-4xl sm:text-6xl text-[#111418] tracking-tight leading-[1.08]">
-            One predictable investment. <br />
-            <span className="font-serif-display italic font-normal text-[#40108c]">
-              A complete Done-For-You video engine.
+          <h2 className="font-headline text-3xl sm:text-5xl lg:text-5xl font-bold text-[#111418] tracking-tight leading-[1.12]">
+            One predictable investment.{' '}
+            <span className="font-serif-display italic font-normal text-[#5B21B6]">Zero</span> <br />
+            <span className="font-serif-display italic font-normal text-[#5B21B6]">
+              production headaches.
             </span>
           </h2>
-          <p className="text-[#6B7280] text-sm sm:text-base mt-4 max-w-xl mx-auto leading-relaxed">
-            Choose your monthly volume. We handle 100% of the scripting, shoot direction, editing, and distribution. You only invest 2 hours a month.
+          <p className="text-neutral-600 text-sm sm:text-base mt-4 max-w-xl mx-auto leading-relaxed">
+            Choose your monthly output volume. Pause or scale anytime as your brand authority compounds.
           </p>
 
           {/* Interactive Tier Switcher Tabs */}
-          <div className="flex items-center justify-center gap-2 sm:gap-3 mt-8 p-1.5 rounded-full bg-white border border-black/10 shadow-sm max-w-md mx-auto">
+          {/* <div className="flex items-center justify-center gap-2 sm:gap-3 mt-8 p-1.5 rounded-full bg-white border border-black/10 shadow-sm max-w-md mx-auto">
             {[
               { id: '10', label: '10 Videos', price: '₹40K', bg: '1 Background' },
               { id: '15', label: '15 Videos ★', price: '₹60K', bg: '2 Backgrounds' },
@@ -132,7 +130,7 @@ export default function AuroraPricing({ onOpenBooking, selectedPlan: externalPla
                 </span>
               </button>
             ))}
-          </div>
+          </div> */}
         </div>
 
         {/* 3 Tier Cards Side-by-Side Grid */}
@@ -148,9 +146,6 @@ export default function AuroraPricing({ onOpenBooking, selectedPlan: externalPla
             }`}
           >
             <div>
-              <span className="text-[11px] font-mono uppercase tracking-wider text-[#40108c] block mb-2 font-bold">
-                TIER 01 • STARTER
-              </span>
               <h3 className="font-headline font-black text-2xl text-[#111418]">10 Videos</h3>
               <p className="text-xs text-neutral-500 mt-1 mb-4">
                 Ideal for busy founders starting their video presence.
@@ -215,9 +210,6 @@ export default function AuroraPricing({ onOpenBooking, selectedPlan: externalPla
             </div>
 
             <div>
-              <span className="text-[11px] font-mono uppercase tracking-wider text-[#40108c] block mb-2 font-bold">
-                TIER 02 • AUTHORITY GROWTH
-              </span>
               <h3 className="font-headline font-black text-2xl text-[#111418]">15 Videos</h3>
               <p className="text-xs text-neutral-600 mt-1 mb-4">
                 The optimal velocity to trigger algorithmic compounding.
@@ -274,9 +266,6 @@ export default function AuroraPricing({ onOpenBooking, selectedPlan: externalPla
             }`}
           >
             <div>
-              <span className="text-[11px] font-mono uppercase tracking-wider text-[#40108c] block mb-2 font-bold">
-                TIER 03 • MARKET DOMINANCE
-              </span>
               <h3 className="font-headline font-black text-2xl text-[#111418]">20 Videos</h3>
               <p className="text-xs text-neutral-500 mt-1 mb-4">
                 Full omnipresent dominance: 1 video every single business day.

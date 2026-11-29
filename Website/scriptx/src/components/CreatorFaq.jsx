@@ -1,178 +1,118 @@
 import React, { useState } from 'react';
-import { Plus, ChevronRight, MessageCircle, HelpCircle } from 'lucide-react';
+import { Plus, Minus, Calendar } from 'lucide-react';
 
-export default function CreatorFaq() {
-  const [activeCategory, setActiveCategory] = useState('all');
+export default function CreatorFaq({ onEnrollClick }) {
   const [openIndex, setOpenIndex] = useState(0);
-
-  const categories = [
-    { id: 'all', label: 'All 16 Agency FAQs' },
-    { id: 'pricing', label: 'Pricing & Backgrounds' },
-    { id: 'production', label: 'Shooting & Editing' },
-    { id: 'timeline', label: 'Time Commitment' },
-    { id: 'business', label: 'ROI & Contracts' }
-  ];
 
   const faqs = [
     {
-      category: 'pricing',
-      q: 'What are the three monthly video packages and pricing?',
-      a: 'We offer three transparent monthly retainers: (1) 10 Videos / month — ₹40,000 with 1 Studio Background Setup; (2) 15 Videos / month — ₹60,000 with 2 Distinct Background Changes (Our most popular package for founders); (3) 20 Videos / month — ₹80,000 with 3 Distinct Background Changes for complete market dominance.'
+      id: 1,
+      q: '1. How much of my time does this actually take every month?',
+      a: 'Only 3 hours per month! You spend 45 minutes on our monthly narrative sprint call to review topics, and approximately 75 to 90 minutes recording all videos. ScriptX handles 95% of the heavy lifting from scriptwriting to post-production, thumbnails, and multi-channel posting.'
     },
     {
-      category: 'pricing',
-      q: 'How do the 1, 2, and 3 background changes work?',
-      a: 'Background changes prevent visual fatigue across your social profiles. In the 10-video package, all videos are filmed in 1 curated studio set. In the 15-video package, you switch between 2 distinct environments (e.g., Executive Office + Moody Podcast Set). In the 20-video package, we utilize 3 cinematic background setups (e.g. Boardroom + Casual Fireside + Deep Studio).'
+      id: 2,
+      q: '2. Do I review and approve every script and edit before it goes live?',
+      a: 'Yes, 100%. Nothing ever goes live without your explicit sign-off. We provide an interactive review dashboard where you can request timestamped tweaks with one click.'
     },
     {
-      category: 'timeline',
-      q: 'How much time is realistically required from the founder or executive each month?',
-      a: 'Only 2 hours per month! You spend 45 minutes on our monthly narrative sprint call to review topics, and approximately 75 to 90 minutes recording all 10, 15, or 20 videos. ScriptX handles 95% of the heavy lifting—from scriptwriting to post-production, thumbnails, and multi-channel posting.'
+      id: 3,
+      q: '3. What if my industry is highly technical, clinical, or enterprise B2B?',
+      a: 'Boring and technical niches generate the highest revenue. We specialize in translating technical depth, medical science, and enterprise workflows into captivating 60-second authority videos.'
     },
     {
-      category: 'production',
-      q: 'Who writes the video scripts? Do I have to come up with ideas?',
-      a: 'Our senior ghostwriters and video strategists write 100% of your scripts. We extract your real-world case studies, contrarian business opinions, and client war stories. Every script comes teleprompter-ready with proven 3-second psychological scroll-stoppers.'
+      id: 4,
+      q: '4. What if I feel camera-shy or have never recorded videos before?',
+      a: 'Our shoot director coaches you live on every single take. We use conversational anchoring, natural pause pacing, and multi-take editing magic so you look relaxed, commanding, and authoritative.'
     },
     {
-      category: 'production',
-      q: 'Can we shoot in our office, at your studio, or remotely?',
-      a: 'We support all three! If you are based in or near Bangalore/Chennai, our crew shoots at our dedicated studios or at your executive office. For remote clients across India and globally, we send you our calibrated 4K studio kit and direct you remotely over high-definition recording feeds.'
-    },
-    {
-      category: 'production',
-      q: 'What editing elements are included in the videos?',
-      a: 'Every video receives studio-grade post-production: precision jump cuts, professional audio mastering, custom sound effects, 2D/3D brand motion graphics, custom color grading, animated subtitles, and custom high-CTR thumbnails.'
-    },
-    {
-      category: 'business',
-      q: 'Which platforms do you publish to?',
-      a: 'We distribute your content across LinkedIn (native video + carousels), Instagram Reels, YouTube Shorts, and X (Twitter). Every video is formatted natively for each platform\'s algorithm.'
-    },
-    {
-      category: 'business',
-      q: 'How do personal brand videos translate into direct business revenue?',
-      a: 'People buy from trusted founders, not faceless logos. Our clients experience up to 4x higher closing rates on sales calls, direct high-ticket inbound DMs from enterprise buyers, invitations to keynote conferences, and significantly reduced customer acquisition costs.'
-    },
-    {
-      category: 'timeline',
-      q: 'What is the turnaround time from shoot day to published videos?',
-      a: 'Your first batch of edited videos is delivered within 4 to 5 business days post-shoot. Once approved, we schedule them according to your custom monthly release calendar.'
-    },
-    {
-      category: 'production',
-      q: 'Do I get to review and approve the edits before they are posted?',
-      a: 'Yes, 100%. Nothing ever goes live without your explicit sign-off. We provide an interactive Frame.io / Notion review dashboard where you can request timestamped tweaks with one click.'
-    },
-    {
-      category: 'business',
-      q: 'What if my industry is highly technical, clinical, or consider "boring"?',
-      a: 'Boring and technical niches generate the highest revenue. Whether you build developer tools, manage FinTech compliance, or run a cardiology clinic, we specialize in translating technical depth into captivating 60-second authority videos.'
-    },
-    {
-      category: 'business',
-      q: 'Do you sign Non-Disclosure Agreements (NDAs) to protect our company IP?',
-      a: 'Yes, absolutely. Over 70% of our clients are venture-backed or corporate executives. We sign mutual NDAs before our first onboarding call, ensuring your proprietary methodologies and business metrics remain completely confidential.'
-    },
-    {
-      category: 'timeline',
-      q: 'How quickly can we launch our first month of 10, 15, or 20 videos?',
-      a: 'From contract signing to shoot day typically takes 5 to 7 days. Your first batch of videos will be live across your profiles within 10 to 12 days of starting with ScriptX.'
-    },
-    {
-      category: 'production',
-      q: 'What if I feel stiff or awkward in front of the camera?',
-      a: 'Our shoot director coaches you live on every single take. We use conversational anchoring, natural pause pacing, and multi-take editing magic so you look relaxed, commanding, and authoritative on video.'
-    },
-    {
-      category: 'business',
-      q: 'Can my company expense this under our marketing and advertising budget?',
-      a: 'Yes! We provide full GST-compliant corporate invoices with your company name, GSTIN, and business address. Many clients expense this under "Digital Marketing & Content Production Services".'
-    },
-    {
-      category: 'pricing',
-      q: 'How do I get started with ScriptX today?',
-      a: 'Click any "Get Started" button or message us directly on WhatsApp. We will schedule a 20-minute brand strategy call to audit your current presence, select your package (10, 15, or 20 videos), and lock in your shoot date.'
+      id: 5,
+      q: '5. Will you sign an MoM before we start working together?',
+      a: 'Yes, definitely. Every onboarding starts with a mutually signed MoM locking in deliverables, timelines, and confidentiality your raw footage stay completely protected.'
     }
   ];
 
-  const filteredFaqs = activeCategory === 'all' 
-    ? faqs 
-    : faqs.filter(f => f.category === activeCategory);
+  const toggleFaq = (idx) => {
+    setOpenIndex(openIndex === idx ? null : idx);
+  };
 
   return (
-    <section id="faq" className="py-24 md:py-36 bg-[#F4F4F2] border-t border-black/5 relative">
+    <section id="faq" className="py-16 md:py-24 bg-white relative">
       <div className="max-w-[1140px] mx-auto px-4 sm:px-6">
         
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           
-          {/* Left Column: Fixed / Sticky Pinning as requested */}
-          <div className="lg:col-span-5 lg:sticky lg:top-16 self-start">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white shadow-sm border border-black/5 text-[#40108c] text-xs font-semibold uppercase tracking-wider mb-3">
-              <HelpCircle className="w-3.5 h-3.5 text-[#f3c72b]" />
-              <span>Agency Client FAQ</span>
+          {/* Left Column: Heading, Subtitle & Niche Strategy Box */}
+          <div className="lg:col-span-5">
+            {/* Pill Badge */}
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EDE9FE] text-[#7C3AED] text-[11px] font-bold uppercase tracking-wider mb-4">
+              <span>EXECUTIVE FAQ</span>
             </div>
 
-            <h2 className="font-headline text-3xl sm:text-5xl text-[#111418] tracking-tight leading-tight mb-4">
-              Frequently asked <br />
-              <span className="font-serif-display italic font-normal text-4xl sm:text-6xl text-[#40108c]">
-                agency questions.
+            {/* Headline - "Answers before we launch" on Line 1, "your brand." on Line 2 */}
+            <h2 className="font-headline text-3xl sm:text-4xl lg:text-[40px] font-bold text-[#111418] tracking-tight leading-[1.18] mb-4">
+              <span className="whitespace-nowrap">
+                Answers before we{' '}
+                <span className="font-serif-display italic font-normal text-[#5B21B6]">launch</span>
               </span>
+              <br />
+              <span className="font-serif-display italic font-normal text-[#5B21B6]">your brand.</span>
             </h2>
-            <p className="text-neutral-600 text-sm mb-6 leading-relaxed">
-              Everything you need to know about our 10, 15, and 20 video packages, background setups, and executive workflows.
+
+            {/* Subtitle */}
+            <p className="text-neutral-500 text-xs sm:text-[13px] leading-relaxed mb-7 max-w-sm">
+              Everything busy founders and medical leaders ask about time commitment, creative control, and IP protection.
             </p>
 
-            {/* Category Filter Pills */}
-            <div className="flex flex-col gap-2 mb-6">
-              {categories.map((cat) => (
-                <button
-                  key={cat.id}
-                  onClick={() => setActiveCategory(cat.id)}
-                  className={`px-4 py-3 rounded-2xl text-xs font-semibold text-left transition-all flex items-center justify-between ${
-                    activeCategory === cat.id
-                      ? 'btn-brand-gradient text-white shadow-md font-bold'
-                      : 'bg-white text-neutral-600 hover:bg-neutral-200/60 border border-black/5'
-                  }`}
-                >
-                  <span>{cat.label}</span>
-                  <ChevronRight className={`w-3.5 h-3.5 ${activeCategory === cat.id ? 'text-[#f3c72b]' : 'text-neutral-400'}`} />
-                </button>
-              ))}
+            {/* Niche Discussion Card */}
+            <div className="bg-[#F8F7F4] border border-[#E9E7E2] rounded-2xl p-5 sm:p-6 max-w-sm">
+              <h3 className="font-headline font-bold text-xs sm:text-sm text-[#111418] mb-1.5">
+                Want to discuss your specific niche?
+              </h3>
+              <p className="text-neutral-500 text-[11px] sm:text-xs leading-relaxed mb-4">
+                Speak directly with our Creative Director to see tailored sample scripts.
+              </p>
+              <button
+                onClick={onEnrollClick}
+                className="bg-[#111418] hover:bg-black text-white px-4 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98] shadow-xs cursor-pointer"
+              >
+                <Calendar className="w-3.5 h-3.5 text-neutral-300" />
+                <span>Book a 1-on-1 Strategy Call</span>
+              </button>
             </div>
           </div>
 
-          {/* Right Column: Natural document flow beside sticky left */}
-          <div className="lg:col-span-7 space-y-3.5">
-            <div className="text-[11px] font-mono text-neutral-400 mb-2 uppercase tracking-wider flex items-center justify-between">
-              <span>Showing {filteredFaqs.length} Questions</span>
-            </div>
-
-            {filteredFaqs.map((faq, idx) => {
+          {/* Right Column: 5 Accordion Items */}
+          <div className="lg:col-span-7 space-y-3 sm:space-y-3.5">
+            {faqs.map((faq, idx) => {
               const isOpen = openIndex === idx;
               return (
                 <div
-                  key={idx}
-                  className={`rounded-2xl transition-all duration-200 border ${
+                  key={faq.id}
+                  className={`rounded-2xl border transition-all duration-200 ${
                     isOpen 
-                      ? 'bg-white border-[#40108c]/40 shadow-paper' 
-                      : 'bg-white/80 border-black/5 hover:bg-white hover:border-black/10'
+                      ? 'bg-white border-[#7C3AED]/40 shadow-xs' 
+                      : 'bg-[#F8F7F4] border-[#E9E7E2] hover:bg-white hover:border-[#7C3AED]/30'
                   }`}
                 >
                   <button
-                    onClick={() => setOpenIndex(isOpen ? -1 : idx)}
-                    className="w-full p-5 text-left flex items-start justify-between gap-4"
+                    onClick={() => toggleFaq(idx)}
+                    className="w-full py-3.5 sm:py-4 px-5 sm:px-6 text-left flex items-center justify-between gap-4 cursor-pointer"
                   >
-                    <span className="font-headline font-bold text-sm sm:text-base text-[#111418]">
+                    <span className="font-headline font-bold text-xs sm:text-[13.5px] md:text-sm text-[#111418] tracking-tight leading-snug">
                       {faq.q}
                     </span>
-                    <div className={`w-7 h-7 rounded-full bg-neutral-100 flex items-center justify-center flex-shrink-0 transition-transform ${isOpen ? 'rotate-45 btn-brand-gradient text-white' : 'text-neutral-500'}`}>
-                      <Plus className="w-4 h-4" />
-                    </div>
+                    <span className="text-[#7C3AED] flex-shrink-0 ml-2">
+                      {isOpen ? (
+                        <Minus className="w-4 h-4 text-[#7C3AED] stroke-[2.2]" />
+                      ) : (
+                        <Plus className="w-4 h-4 text-[#7C3AED] stroke-[2.2]" />
+                      )}
+                    </span>
                   </button>
 
                   {isOpen && (
-                    <div className="px-5 pb-6 pt-1 text-xs sm:text-sm text-neutral-600 leading-relaxed border-t border-black/5 animate-in fade-in duration-200">
+                    <div className="px-5 sm:px-6 pb-5 pt-0 text-xs sm:text-[13px] text-neutral-600 leading-relaxed animate-in fade-in duration-150">
                       {faq.a}
                     </div>
                   )}

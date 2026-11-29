@@ -26,3 +26,34 @@
 .animate-float {
   animation: float-slow 4s ease-in-out infinite;
 }
+
+/* Continuous Right-to-Left Marquee Animation (Hardware Accelerated) */
+@keyframes marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee-left {
+  display: flex;
+  width: max-content;
+  animation: marquee-left 60s linear infinite;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  perspective: 1000px;
+}
+
+.animate-marquee-left:hover {
+  animation-play-state: paused;
+}
+
+/* Card rendering isolation to prevent browser reflow lag */
+.video-card-isolate {
+  contain: content;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
