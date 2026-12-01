@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import { 
-  ArrowRight, 
-  Play, 
+import React from 'react';
+import {
+  ArrowRight,
+  Play,
   MousePointer2
 } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -10,10 +10,88 @@ import img1 from '../assets/Img_1.png';
 import img2 from '../assets/Img_2.png';
 import img3 from '../assets/Img_3.png';
 import img4 from '../assets/Img_4.png';
+import MobileClientDeck from './MobileClientDeck';
+
+const CLIENT_PROFILES = [
+  {
+    id: 'loganand',
+    img: img1,
+    alt: 'Organic Reach Impressions',
+    role: 'Model',
+    name: 'Loganand',
+    followers: '302K',
+    desktop: {
+      wrapperClass: '-top-4 left-0 w-64 rotate-[-3deg]',
+      floatY: [0, -10, 0],
+      floatDuration: 5,
+      floatDelay: 0,
+      cursorPosClass: '-top-3 -left-4',
+      cursorAnim: { x: [0, 8, -6, 0], y: [0, -8, 5, 0] },
+      cursorDuration: 6,
+      cursorDelay: 0,
+      flipCursor: false,
+    },
+  },
+  {
+    id: 'kanchana',
+    img: img2,
+    alt: 'Follower Growth Metric',
+    role: 'Founder',
+    name: 'K J Kanchana',
+    followers: '109K',
+    desktop: {
+      wrapperClass: 'top-2 right-2 w-64 rotate-[2.5deg]',
+      floatY: [0, 12, 0],
+      floatDuration: 6,
+      floatDelay: 0.5,
+      cursorPosClass: '-top-3 -right-4',
+      cursorAnim: { x: [0, -10, 7, 0], y: [0, 9, -6, 0] },
+      cursorDuration: 7,
+      cursorDelay: 0.8,
+      flipCursor: true,
+    },
+  },
+  {
+    id: 'pushpalatha',
+    img: img3,
+    alt: 'Client Pipeline Revenue',
+    role: 'Founder',
+    name: 'Pushpalatha',
+    followers: '119K',
+    desktop: {
+      wrapperClass: 'bottom-8 left-4 w-60 rotate-[1.5deg]',
+      floatY: [0, 10, 0],
+      floatDuration: 5.5,
+      floatDelay: 1,
+      cursorPosClass: '-top-3 -left-4',
+      cursorAnim: { x: [0, 8, -5, 0], y: [0, -7, 6, 0] },
+      cursorDuration: 6.5,
+      cursorDelay: 1.5,
+      flipCursor: false,
+    },
+  },
+  {
+    id: 'kasthuri',
+    img: img4,
+    alt: 'Average Retention Metric',
+    role: 'Founder',
+    name: 'Kasthuri Ruskin',
+    followers: '133K',
+    desktop: {
+      wrapperClass: 'bottom-6 right-0 lg:-right-4 xl:-right-8 w-64 rotate-[-2deg]',
+      floatY: [0, -12, 0],
+      floatDuration: 6.2,
+      floatDelay: 1.5,
+      cursorPosClass: '-top-3 -right-4',
+      cursorAnim: { x: [0, -9, 6, 0], y: [0, 8, -5, 0] },
+      cursorDuration: 7.2,
+      cursorDelay: 0.4,
+      flipCursor: true,
+    },
+  },
+];
 
 export default function CreatorHero({ onWatchVideo, onEnrollClick }) {
-  const [isHoveredKnob, setIsHoveredKnob] = useState(false);
-
   return (
     <section id="hero" className="relative pt-24 pb-8 md:pt-32 md:pb-12 overflow-hidden bg-cross-grid">
       
@@ -22,116 +100,47 @@ export default function CreatorHero({ onWatchVideo, onEnrollClick }) {
 
       <div className="max-w-[1180px] mx-auto px-4 sm:px-6 relative">
         
-        {/* Floating UI Card 1: Organic Reach / Impressions (Top Left) */}
-        <motion.div 
-          animate={{ y: [0, -10, 0] }}
-          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-          className="hidden lg:block absolute -top-4 left-0 w-64 z-10 rotate-[-3deg] hover:scale-105 transition-transform drop-shadow-xl"
-        >
-          {/* Animated Cursor Label: Founder */}
-          <motion.div 
-            animate={{ 
-              x: [0, 8, -6, 0], 
-              y: [0, -8, 5, 0] 
+        {/* Desktop Floating Client Profile Cards */}
+        {CLIENT_PROFILES.map((card) => (
+          <motion.div
+            key={card.id}
+            animate={{ y: card.desktop.floatY }}
+            transition={{
+              duration: card.desktop.floatDuration,
+              repeat: Infinity,
+              ease: 'easeInOut',
+              delay: card.desktop.floatDelay,
             }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute -top-3 -left-4 flex items-center gap-1.5 z-20 pointer-events-none"
+            className={`hidden lg:block absolute z-10 hover:scale-105 transition-transform drop-shadow-xl ${card.desktop.wrapperClass}`}
           >
-            <MousePointer2 className="w-5 h-5 text-[#40108c] fill-[#40108c] drop-shadow-md" />
-            <span className="px-2.5 py-0.5 rounded-full bg-[#40108c] text-[#f3c72b] border border-[#f3c72b]/30 text-[11px] font-semibold tracking-wide shadow-md whitespace-nowrap">
-              Model
-            </span>
+            {/* Animated Cursor Label */}
+            <motion.div
+              animate={card.desktop.cursorAnim}
+              transition={{
+                duration: card.desktop.cursorDuration,
+                repeat: Infinity,
+                ease: 'easeInOut',
+                delay: card.desktop.cursorDelay,
+              }}
+              className={`absolute flex items-center gap-1.5 z-20 pointer-events-none ${card.desktop.cursorPosClass}`}
+            >
+              <MousePointer2
+                className={`w-5 h-5 text-[#40108c] fill-[#40108c] drop-shadow-md ${
+                  card.desktop.flipCursor ? '-scale-x-100' : ''
+                }`}
+              />
+              <span className="px-2.5 py-0.5 rounded-full bg-[#40108c] text-[#f3c72b] border border-[#f3c72b]/30 text-[11px] font-semibold tracking-wide shadow-md whitespace-nowrap">
+                {card.role}
+              </span>
+            </motion.div>
+
+            <img
+              src={card.img}
+              alt={card.alt}
+              className="w-full h-auto rounded-2xl border border-black/5"
+            />
           </motion.div>
-
-          <img 
-            src={img1} 
-            alt="Organic Reach Impressions" 
-            className="w-full h-auto rounded-2xl border border-black/5"
-          />
-        </motion.div>
-
-        {/* Floating UI Card 2: Follower Growth (Top Right) */}
-        <motion.div 
-          animate={{ y: [0, 12, 0] }}
-          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-          className="hidden lg:block absolute top-2 right-2 w-64 z-10 rotate-[2.5deg] hover:scale-105 transition-transform drop-shadow-xl"
-        >
-          {/* Animated Cursor Label: Founder */}
-          <motion.div 
-            animate={{ 
-              x: [0, -10, 7, 0], 
-              y: [0, 9, -6, 0] 
-            }}
-            transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}
-            className="absolute -top-3 -right-4 flex items-center gap-1.5 z-20 pointer-events-none"
-          >
-            <MousePointer2 className="w-5 h-5 text-[#40108c] fill-[#40108c] drop-shadow-md -scale-x-100" />
-            <span className="px-2.5 py-0.5 rounded-full bg-[#40108c] text-[#f3c72b] border border-[#f3c72b]/30 text-[11px] font-semibold tracking-wide shadow-md whitespace-nowrap">
-              Founder
-            </span>
-          </motion.div>
-
-          <img 
-            src={img2} 
-            alt="Follower Growth Metric" 
-            className="w-full h-auto rounded-2xl border border-black/5"
-          />
-        </motion.div>
-
-        {/* Floating UI Card 3: Revenue Pipeline (Bottom Left) */}
-        <motion.div 
-          animate={{ y: [0, 10, 0] }}
-          transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-          className="hidden lg:block absolute bottom-8 left-4 w-60 z-10 rotate-[1.5deg] hover:scale-105 transition-transform drop-shadow-xl"
-        >
-          {/* Animated Cursor Label: Founder */}
-          <motion.div 
-            animate={{ 
-              x: [0, 8, -5, 0], 
-              y: [0, -7, 6, 0] 
-            }}
-            transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
-            className="absolute -top-3 -left-4 flex items-center gap-1.5 z-20 pointer-events-none"
-          >
-            <MousePointer2 className="w-5 h-5 text-[#40108c] fill-[#40108c] drop-shadow-md" />
-            <span className="px-2.5 py-0.5 rounded-full bg-[#40108c] text-[#f3c72b] border border-[#f3c72b]/30 text-[11px] font-semibold tracking-wide shadow-md whitespace-nowrap">
-              Founder
-            </span>
-          </motion.div>
-
-          <img 
-            src={img3} 
-            alt="Client Pipeline Revenue" 
-            className="w-full h-auto rounded-2xl border border-black/5"
-          />
-        </motion.div>
-
-        {/* Floating UI Card 4: Retention / Line Graph (Bottom Right) */}
-        <motion.div 
-          animate={{ y: [0, -12, 0] }}
-          transition={{ duration: 6.2, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
-          className="hidden lg:block absolute bottom-6 right-0 lg:-right-4 xl:-right-8 w-64 z-10 rotate-[-2deg] hover:scale-105 transition-transform drop-shadow-xl"
-        >
-          {/* Animated Cursor Label: Founder */}
-          <motion.div 
-            animate={{ 
-              x: [0, -9, 6, 0], 
-              y: [0, 8, -5, 0] 
-            }}
-            transition={{ duration: 7.2, repeat: Infinity, ease: "easeInOut", delay: 0.4 }}
-            className="absolute -top-3 -right-4 flex items-center gap-1.5 z-20 pointer-events-none"
-          >
-            <MousePointer2 className="w-5 h-5 text-[#40108c] fill-[#40108c] drop-shadow-md -scale-x-100" />
-            <span className="px-2.5 py-0.5 rounded-full bg-[#40108c] text-[#f3c72b] border border-[#f3c72b]/30 text-[11px] font-semibold tracking-wide shadow-md whitespace-nowrap">
-              Founder
-            </span>
-          </motion.div>     
-          <img 
-            src={img4} 
-            alt="Average Retention Metric" 
-            className="w-full h-auto rounded-2xl border border-black/5"
-          />
-        </motion.div>
+        ))}
 
         {/* Main Center Content with ScriptX Logo */}
         <div className="text-center max-w-4xl lg:max-w-5xl mx-auto z-10 relative">
@@ -200,6 +209,9 @@ export default function CreatorHero({ onWatchVideo, onEnrollClick }) {
               <span>Watch Client Reels</span>
             </button>
           </div>
+
+          {/* Mobile & Tablet Unique Animated 3D Client Card Deck */}
+          <MobileClientDeck cards={CLIENT_PROFILES} />
         </div>
       </div>
     </section>

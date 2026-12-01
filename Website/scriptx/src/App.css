@@ -57,3 +57,18 @@
   transform: translateZ(0);
   backface-visibility: hidden;
 }
+
+/* Glossy diagonal sheen sweep for active mobile client card */
+@keyframes card-sheen {
+  0% {
+    transform: translate3d(-150%, 0, 0) skewX(-20deg);
+  }
+  45%, 100% {
+    transform: translate3d(260%, 0, 0) skewX(-20deg);
+  }
+}
+
+.animate-card-sheen {
+  animation: card-sheen 4.2s ease-in-out infinite;
+  will-change: transform;
+}
