@@ -101,12 +101,23 @@ export async function updateEmployee(req, res) {
 export async function deleteEmployee(req, res) {
   const employee = await findOr404(req.params.id);
   if (employee.status !== 'Relieved') {
-    const history = await Promise.all([
-      Attendance.exists({ employee: employee._id }),
-      Leave.exists({ employee: employee._id }),
-      Task.exists({ assignedTo: employee._id }),
+    // Read-only counts so the admin sees exactly what history blocks the delete.
+    const [attendance, leaves, tasks] = await Promise.all([
+      Attendance.countDocuments({ employee: employee._id }),
+      Leave.countDocuments({ employee: employee._id }),
+      Task.countDocuments({ assignedTo: employee._id }),
     ]);
-    if (history.some(Boolean)) throw conflict('This employee has attendance, leave or task history. Use Relieve instead of deleting.');
+    const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+    const blockers = [
+      attendance && plural(attendance, 'attendance record'),
+      leaves && plural(leaves, 'leave'),
+      tasks && plural(tasks, 'task'),
+    ].filter(Boolean);
+    if (blockers.length) {
+      throw conflict(
+        `${employee.name} has ${blockers.join(', ')} on record, so they can't be deleted. Relieve them instead to keep this history.`,
+      );
+    }
   }
   await Privilege.deleteOne({ employee: employee._id });
   await employee.deleteOne();

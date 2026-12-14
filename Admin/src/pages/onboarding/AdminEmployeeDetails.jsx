@@ -49,6 +49,9 @@ export default function AdminEmployeeDetails() {
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  // Set when the server refuses the delete (employee has history): the dialog then explains why and offers Relieve.
+  const [deleteBlocked, setDeleteBlocked] = useState('');
   const photoRef = useRef(null);
   const { busy, run } = useAction();
 
@@ -56,6 +59,36 @@ export default function AdminEmployeeDetails() {
   if (error) return <div className="card"><EmptyState title="Employee not found" description={error.message} action={<Link to="/admin/employees" className="btn btn-secondary">Back to employees</Link>} /></div>;
 
   const employee = data.item;
+
+  const closeDelete = () => {
+    setDeleteOpen(false);
+    setDeleteBlocked('');
+  };
+
+  const confirmDelete = async () => {
+    if (deleteBlocked) {
+      closeDelete();
+      // Active → open the Relieve form for this employee; already relieving → the relieving list to finish it.
+      navigate(employee.status === 'Active' ? `/admin/relieving?start=${id}` : '/admin/relieving');
+      return;
+    }
+    setDeleting(true);
+    try {
+      await api.del(`/employees/${id}`);
+      toast.success('Employee deleted');
+      closeDelete();
+      navigate('/admin/employees');
+    } catch (err) {
+      if (err.status === 409) {
+        setDeleteBlocked(err.message);
+      } else {
+        toast.error('Couldn’t delete', err.message);
+        closeDelete();
+      }
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const uploadPhoto = async (event) => {
     const file = event.target.files[0];
@@ -328,16 +361,16 @@ export default function AdminEmployeeDetails() {
 
       <ConfirmDialog
         open={deleteOpen}
-        title={`Delete ${employee.name}?`}
-        message="Employees with attendance, leave or task history can’t be deleted. Use Relieve for them."
-        confirmLabel="Delete"
-        loading={busy}
-        onConfirm={async () => {
-          const done = await run(() => api.del(`/employees/${id}`), { success: 'Employee deleted', errorTitle: 'Couldn’t delete' });
-          setDeleteOpen(false);
-          if (done) navigate('/admin/employees');
-        }}
-        onCancel={() => setDeleteOpen(false)}
+        title={deleteBlocked ? `Can’t delete ${employee.name}` : `Delete ${employee.name}?`}
+        message={
+          deleteBlocked ||
+          'This permanently removes the employee. Employees with attendance, leave or task history can’t be deleted. Use Relieve for them.'
+        }
+        tone={deleteBlocked ? 'primary' : 'danger'}
+        confirmLabel={deleteBlocked ? (employee.status === 'Active' ? 'Relieve instead' : 'Go to Relieving') : 'Delete'}
+        loading={deleting}
+        onConfirm={confirmDelete}
+        onCancel={closeDelete}
       />
     </div>
   );
