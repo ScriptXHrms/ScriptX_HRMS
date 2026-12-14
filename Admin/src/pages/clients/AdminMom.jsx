@@ -84,7 +84,7 @@ export default function AdminMom() {
   const [attendeeDropdownOpen, setAttendeeDropdownOpen] = useState(false);
   const attendeeDropdownRef = useRef(null);
 
-  // Fetch MOM list from API
+  // Fetch MOA list from API
   const queryParams = useMemo(() => {
     const q = {};
     if (appliedFilters.client) q.client = appliedFilters.client;
@@ -281,16 +281,16 @@ export default function AdminMom() {
       if (modalMode === 'edit') {
         formData.append('retainedDocuments', JSON.stringify(existingDocuments));
         await api.put(`/mom/${editingId}`, formData);
-        toast.success('MOM updated successfully!');
+        toast.success('MOA updated successfully!');
       } else {
         await api.post('/mom', formData);
-        toast.success('MOM created successfully!');
+        toast.success('MOA created successfully!');
       }
 
       setModalOpen(false);
       reload();
     } catch (err) {
-      toast.error(err.message || 'Failed to save Minutes of Meeting');
+      toast.error(err.message || 'Failed to save Memorandum of Agreement');
     } finally {
       setSaving(false);
     }
@@ -302,11 +302,11 @@ export default function AdminMom() {
     setDeleteBusy(true);
     try {
       await api.del(`/mom/${deletingItem._id}`);
-      toast.success('MOM deleted successfully!');
+      toast.success('MOA deleted successfully!');
       setDeletingItem(null);
       reload();
     } catch (err) {
-      toast.error(err.message || 'Failed to delete MOM');
+      toast.error(err.message || 'Failed to delete MOA');
     } finally {
       setDeleteBusy(false);
     }
@@ -334,17 +334,17 @@ export default function AdminMom() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <PageHeader
-            title="Minutes of Meeting"
+            title="Memorandum of Agreement"
             crumbs={[
               { label: 'Dashboard', to: '/admin/dashboard' },
               { label: 'Clients', to: '/admin/clients' },
-              { label: 'Minutes of Meeting' },
+              { label: 'Memorandum of Agreement' },
             ]}
           />
         </div>
 
         <div>
-          {/* + Add MOM Button */}
+          {/* + Add MOA Button */}
           {canManage && (
             <button
               type="button"
@@ -352,7 +352,7 @@ export default function AdminMom() {
               className="btn btn-primary flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold shadow-sm"
             >
               <Plus size={16} />
-              <span>Add MOM</span>
+              <span>Add MOA</span>
             </button>
           )}
         </div>
@@ -366,7 +366,7 @@ export default function AdminMom() {
               <FileText size={20} />
             </span>
             <div>
-              <p className="text-xs font-bold text-muted">Total MOMs</p>
+              <p className="text-xs font-bold text-muted">Total MOAs</p>
               <p className="text-xl font-extrabold text-ink tabular-nums mt-0.5">{stats.total}</p>
             </div>
           </div>
@@ -491,8 +491,8 @@ export default function AdminMom() {
           </div>
         ) : filteredList.length === 0 ? (
           <EmptyState
-            title="No Minutes of Meeting found"
-            description="Start documenting client discussions and action items by adding a new MOM."
+            title="No Memorandum of Agreement found"
+            description="Start documenting client agreements and action items by adding a new MOA."
             action={
               canManage ? (
                 <button
@@ -501,7 +501,7 @@ export default function AdminMom() {
                   className="btn btn-primary rounded-xl px-4 py-2 text-xs font-bold shadow-sm"
                 >
                   <Plus size={15} />
-                  Add MOM
+                  Add MOA
                 </button>
               ) : null
             }
@@ -626,7 +626,7 @@ export default function AdminMom() {
                                 type="button"
                                 onClick={() => handleOpenEdit(row)}
                                 className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:text-amber-700 hover:bg-amber-50 transition-colors"
-                                title="Edit MOM"
+                                title="Edit MOA"
                               >
                                 <Pencil size={15} />
                               </button>
@@ -634,7 +634,7 @@ export default function AdminMom() {
                                 type="button"
                                 onClick={() => setDeletingItem(row)}
                                 className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
-                                title="Delete MOM"
+                                title="Delete MOA"
                               >
                                 <Trash2 size={15} />
                               </button>
@@ -712,10 +712,10 @@ export default function AdminMom() {
                 </span>
                 <div>
                   <h3 className="text-lg font-bold text-ink">
-                    {modalMode === 'edit' ? 'Edit Minutes of Meeting' : 'Add Minutes of Meeting'}
+                    {modalMode === 'edit' ? 'Edit Memorandum of Agreement' : 'Add Memorandum of Agreement'}
                   </h3>
                   <p className="text-xs text-muted">
-                    {modalMode === 'edit' ? 'Update meeting minutes and documents' : 'Create a new MOM record'}
+                    {modalMode === 'edit' ? 'Update agreement details and documents' : 'Create a new MOA record'}
                   </p>
                 </div>
               </div>
@@ -1033,7 +1033,7 @@ export default function AdminMom() {
                   className="btn btn-primary px-5 py-2 text-xs font-bold rounded-xl shadow-xs flex items-center gap-2"
                 >
                   {saving && <Spinner size={14} />}
-                  <span>{modalMode === 'edit' ? 'Update MOM' : 'Save MOM'}</span>
+                  <span>{modalMode === 'edit' ? 'Update MOA' : 'Save MOA'}</span>
                 </button>
               </div>
             </form>
@@ -1049,10 +1049,10 @@ export default function AdminMom() {
             <div className="flex items-start justify-between border-b border-line pb-4">
               <div>
                 <span className="inline-block rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700 mb-1">
-                  Minutes of Meeting
+                  Memorandum of Agreement
                 </span>
                 <h3 className="text-xl font-extrabold text-ink">
-                  {viewItem.project?.name || viewItem.projectName?.name || 'Client Meeting'}
+                  {viewItem.project?.name || viewItem.projectName?.name || 'Client Agreement'}
                 </h3>
                 {viewItem.title && (
                   <p className="text-xs font-semibold text-slate-600 mt-0.5">{viewItem.title}</p>
@@ -1192,9 +1192,9 @@ export default function AdminMom() {
       {/* 8. Delete Confirmation Dialog */}
       <ConfirmDialog
         open={Boolean(deletingItem)}
-        title="Delete Minutes of Meeting?"
-        message={`Are you sure you want to delete the MOM for "${
-          deletingItem?.project?.name || deletingItem?.projectName?.name || 'this meeting'
+        title="Delete Memorandum of Agreement?"
+        message={`Are you sure you want to delete the MOA for "${
+          deletingItem?.project?.name || deletingItem?.projectName?.name || 'this agreement'
         }"? This action cannot be undone.`}
         confirmLabel="Yes, Delete"
         cancelLabel="Cancel"

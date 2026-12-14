@@ -119,7 +119,7 @@ const ADMIN_ROUTES = [
     [
       ['clients', AdminClients],
       ['invoices', AdminInvoices],
-      ['mom', AdminMom],
+      ['moa', AdminMom],
     ],
   ],
   ['announcements', [['announcements', AdminAnnouncements]]],
@@ -168,6 +168,8 @@ export default function App() {
                   />
                 )),
               )}
+              {/* Old MOM link (bookmarks, shared URLs) → renamed MOA page */}
+              <Route path="mom" element={<Navigate to="/admin/moa" replace />} />
               <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
             </Route>
 

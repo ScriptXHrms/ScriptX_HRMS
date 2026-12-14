@@ -211,13 +211,16 @@ export const getFinancialOverview = async (req, res) => {
   const expenseTotal = allExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
 
   // 5. Process Client Payments
-  const clientPaymentsTotalBudget = clientPayments.reduce((sum, cp) => sum + (Number(cp.budget) || 0), 0);
+  // Same rules as the Client Payments page: budget falls back to amount, and
+  // received = advance + every recorded installment.
+  const clientPaymentsTotalBudget = clientPayments.reduce((sum, cp) => sum + (Number(cp.budget ?? cp.amount) || 0), 0);
   let clientPaymentsTotalReceived = 0;
   let clientPaymentsMonthReceived = 0;
   const clientPaymentReceipts = [];
 
   for (const cp of clientPayments) {
-    const cpReceived = (cp.payments || []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+    const cpReceived =
+      (Number(cp.advance) || 0) + (cp.payments || []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
     clientPaymentsTotalReceived += cpReceived;
 
     for (const p of cp.payments || []) {
@@ -284,15 +287,10 @@ export const getFinancialOverview = async (req, res) => {
     },
   ];
 
-  let expenseBreakdown = rawBreakdown;
+  // No outflow yet: report real zeros instead of placeholder percentages.
+  const expenseBreakdown = rawBreakdown;
   const sumPct = expenseBreakdown.reduce((s, x) => s + x.pct, 0);
-  if (sumPct === 0) {
-    expenseBreakdown = [
-      { name: 'Payroll Salaries', amount: 0, pct: 60, color: '#8B5CF6' },
-      { name: 'Company Expenses', amount: 0, pct: 25, color: '#F43F5E' },
-      { name: 'Subscriptions', amount: 0, pct: 15, color: '#3B82F6' },
-    ];
-  } else if (sumPct !== 100) {
+  if (sumPct > 0 && sumPct !== 100) {
     expenseBreakdown[0].pct += (100 - sumPct);
   }
 
@@ -318,18 +316,8 @@ export const getFinancialOverview = async (req, res) => {
     };
   });
 
-  const hasChartData = spendingOverview.some((d) => d.income > 0 || d.expenses > 0);
-  const chartData = hasChartData
-    ? spendingOverview
-    : [
-        { day: 'Mon', income: Math.round((totalInflowMonth || 75000) * 0.15), expenses: Math.round((totalOutflowMonth || 26250) * 0.14) },
-        { day: 'Tue', income: Math.round((totalInflowMonth || 75000) * 0.12), expenses: Math.round((totalOutflowMonth || 26250) * 0.18) },
-        { day: 'Wed', income: Math.round((totalInflowMonth || 75000) * 0.10), expenses: Math.round((totalOutflowMonth || 26250) * 0.11) },
-        { day: 'Thu', income: Math.round((totalInflowMonth || 75000) * 0.18), expenses: Math.round((totalOutflowMonth || 26250) * 0.16) },
-        { day: 'Fri', income: Math.round((totalInflowMonth || 75000) * 0.22), expenses: Math.round((totalOutflowMonth || 26250) * 0.20) },
-        { day: 'Sat', income: Math.round((totalInflowMonth || 75000) * 0.15), expenses: Math.round((totalOutflowMonth || 26250) * 0.13) },
-        { day: 'Sun', income: Math.round((totalInflowMonth || 75000) * 0.08), expenses: Math.round((totalOutflowMonth || 26250) * 0.08) },
-      ];
+  // Always send the real last-7-days figures (zeros included), never placeholder data.
+  const chartData = spendingOverview;
 
   // 10. Combine Real Transactions from All 5 Modules
   const transactions = [

@@ -33,18 +33,8 @@ function Sparkline({ color = '#10B981', trend = 'up' }) {
 
 /* ---------------- Dynamic Spending & Inflow Chart Component ---------------- */
 function SpendingChart({ data = [], selectedDay, onSelectDay }) {
-  const safeData = useMemo(() => {
-    if (data && data.length > 0) return data;
-    return [
-      { day: 'Mon', income: 42000, expenses: 18000 },
-      { day: 'Tue', income: 38000, expenses: 22000 },
-      { day: 'Wed', income: 30000, expenses: 14000 },
-      { day: 'Thu', income: 48000, expenses: 25000 },
-      { day: 'Fri', income: 62000, expenses: 28000 },
-      { day: 'Sat', income: 75000, expenses: 26250 },
-      { day: 'Sun', income: 45000, expenses: 19000 },
-    ];
-  }, [data]);
+  // Only real data is drawn; no placeholder values that jump on load.
+  const safeData = useMemo(() => (Array.isArray(data) ? data : []), [data]);
 
   const maxVal = useMemo(() => {
     const highest = Math.max(...safeData.map((d) => Math.max(Number(d.income || 0), Number(d.expenses || 0))), 1000);
@@ -206,6 +196,38 @@ function SpendingChart({ data = [], selectedDay, onSelectDay }) {
   );
 }
 
+/* ---------------- Loading placeholders (shown until the API answers) ---------------- */
+function ChartSkeleton() {
+  return (
+    <div className="w-full h-56 animate-pulse flex flex-col justify-between py-2" aria-busy="true">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <div key={i} className="flex items-center gap-3">
+          <div className="h-2.5 w-7 rounded bg-slate-100" />
+          <div className="h-px flex-1 bg-slate-100" />
+        </div>
+      ))}
+      <div className="flex justify-between pl-10 pr-4">
+        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+          <div key={i} className="h-2.5 w-7 rounded bg-slate-100" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function DonutSkeleton() {
+  return (
+    <div className="flex h-48 w-48 shrink-0 animate-pulse items-center justify-center" aria-busy="true">
+      <div className="h-[154px] w-[154px] rounded-full border-[26px] border-slate-100" />
+    </div>
+  );
+}
+
+function KpiAmount({ loading, value }) {
+  if (loading) return <span className="mt-1 block h-7 w-28 animate-pulse rounded-lg bg-slate-100" />;
+  return <span className="block text-xl font-black text-slate-900 sm:text-2xl tabular-nums">{formatMoney(value)}</span>;
+}
+
 /* ---------------- Donut Chart Component ---------------- */
 function ExpenseDonut({ total = 0, slices = [] }) {
   const R = 64;
@@ -256,7 +278,9 @@ export default function AdminRecurring() {
   const [searchFilter, setSearchFilter] = useState('');
 
   // Fetch consolidated finance overview from the backend
-  const { data: overviewData } = useApi('/finance/overview');
+  const { data: overviewData, loading } = useApi('/finance/overview');
+  // Only the first load shows skeletons; a background reload keeps the current figures on screen.
+  const isLoading = loading && !overviewData;
 
   const kpis = overviewData?.kpis;
   const modules = overviewData?.modules;
@@ -266,9 +290,9 @@ export default function AdminRecurring() {
   const donutSlices = useMemo(() => {
     if (rawBreakdown && rawBreakdown.length > 0) return rawBreakdown;
     return [
-      { name: 'Payroll Salaries', pct: 60, color: '#8B5CF6' },
-      { name: 'Company Expenses', pct: 25, color: '#F43F5E' },
-      { name: 'Subscriptions', pct: 15, color: '#3B82F6' },
+      { name: 'Payroll Salaries', amount: 0, pct: 0, color: '#8B5CF6' },
+      { name: 'Company Expenses', amount: 0, pct: 0, color: '#F43F5E' },
+      { name: 'Subscriptions', amount: 0, pct: 0, color: '#3B82F6' },
     ];
   }, [rawBreakdown]);
 
@@ -346,9 +370,7 @@ export default function AdminRecurring() {
               </div>
               <div>
                 <span className="block text-[11px] font-semibold tracking-wide text-slate-400">Net Balance (Profit)</span>
-                <span className="block text-xl font-black text-slate-900 sm:text-2xl tabular-nums">
-                  {formatMoney(netBalanceVal)}
-                </span>
+                <KpiAmount loading={isLoading} value={netBalanceVal} />
               </div>
             </div>
             <Sparkline color={isNetPositive ? '#10B981' : '#F43F5E'} trend={isNetPositive ? 'up' : 'down'} />
@@ -375,9 +397,7 @@ export default function AdminRecurring() {
               </div>
               <div>
                 <span className="block text-[11px] font-semibold tracking-wide text-slate-400">Total Inflow / Revenue</span>
-                <span className="block text-xl font-black text-slate-900 sm:text-2xl tabular-nums">
-                  {formatMoney(totalInflowVal)}
-                </span>
+                <KpiAmount loading={isLoading} value={totalInflowVal} />
               </div>
             </div>
             <Sparkline color="#10B981" trend="up" />
@@ -402,9 +422,7 @@ export default function AdminRecurring() {
               </div>
               <div>
                 <span className="block text-[11px] font-semibold tracking-wide text-slate-400">Total Outflow (Spending)</span>
-                <span className="block text-xl font-black text-slate-900 sm:text-2xl tabular-nums">
-                  {formatMoney(totalOutflowVal)}
-                </span>
+                <KpiAmount loading={isLoading} value={totalOutflowVal} />
               </div>
             </div>
             <Sparkline color="#F43F5E" trend="down" />
@@ -428,9 +446,7 @@ export default function AdminRecurring() {
               </div>
               <div>
                 <span className="block text-[11px] font-semibold tracking-wide text-slate-400">Pending Receivables</span>
-                <span className="block text-xl font-black text-slate-900 sm:text-2xl tabular-nums">
-                  {formatMoney(pendingReceivablesVal)}
-                </span>
+                <KpiAmount loading={isLoading} value={pendingReceivablesVal} />
               </div>
             </div>
             <Sparkline color="#F59E0B" trend="up" />
@@ -466,7 +482,11 @@ export default function AdminRecurring() {
               </span>
             </div>
           </div>
-          <SpendingChart data={chartData} selectedDay={selectedDay} onSelectDay={setSelectedDay} />
+          {isLoading ? (
+            <ChartSkeleton />
+          ) : (
+            <SpendingChart data={chartData} selectedDay={selectedDay} onSelectDay={setSelectedDay} />
+          )}
         </div>
 
         {/* EXPENSE BREAKDOWN (5 cols on lg) */}
@@ -476,7 +496,7 @@ export default function AdminRecurring() {
             <span className="text-xs text-slate-400">Monthly Share</span>
           </div>
           <div className="mt-4 flex flex-col items-center justify-between gap-4 sm:flex-row lg:flex-col xl:flex-row">
-            <ExpenseDonut total={totalOutflowVal} slices={donutSlices} />
+            {isLoading ? <DonutSkeleton /> : <ExpenseDonut total={totalOutflowVal} slices={donutSlices} />}
             <div className="w-full space-y-3 sm:w-auto xl:w-48">
               {donutSlices.map((item) => (
                 <div key={item.name} className="space-y-1">
@@ -485,9 +505,9 @@ export default function AdminRecurring() {
                       <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: item.color }} />
                       {item.name}
                     </span>
-                    <span className="font-bold text-slate-900">{item.pct}%</span>
+                    <span className="font-bold text-slate-900">{isLoading ? '–' : `${item.pct}%`}</span>
                   </div>
-                  {item.amount !== undefined && (
+                  {!isLoading && item.amount !== undefined && (
                     <div className="pl-4 text-[11px] font-semibold text-slate-400 tabular-nums">
                       {formatMoney(item.amount)}
                     </div>
@@ -546,7 +566,7 @@ export default function AdminRecurring() {
 
         {filteredTransactions.length === 0 ? (
           <div className="py-12 text-center text-xs text-slate-400">
-            No transactions found for this filter.
+            {isLoading ? 'Loading transactions…' : 'No transactions found for this filter.'}
           </div>
         ) : (
           <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3.5">
