@@ -1,5 +1,6 @@
 import { ClientPayment, Income } from '../models/index.js';
 import { dayKey } from './dates.js';
+import { CLIENT_ADVANCE } from './clientPaymentIncome.js';
 
 export const MONTH_NAMES = [
   'january', 'february', 'march', 'april', 'may', 'june',
@@ -102,8 +103,9 @@ export async function getScheduledClientPayments(query = {}, customToday = null)
 
   if (!clientPayments.length) return [];
 
+  // The advance's own Income entry is excluded: cp.advance already counts it.
   const confirmed = await Income.find(
-    { clientPaymentRef: { $ne: null } },
+    { clientPaymentRef: { $ne: null }, entryType: { $ne: CLIENT_ADVANCE } },
     { clientPaymentRef: 1, installmentDate: 1, date: 1, month: 1, amount: 1 }
   ).lean();
 

@@ -1,10 +1,12 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
-const api = process.env.API_URL ?? 'https://scriptx-hrms.onrender.com';
-
-export default defineConfig(({ command }) => ({
+export default defineConfig(({ mode }) => {
+  // API_URL may come from the shell or an untracked .env.development.local
+  // (e.g. API_URL=http://localhost:5000 to use a local backend).
+  const api = process.env.API_URL ?? loadEnv(mode, process.cwd(), '').API_URL ?? 'https://scriptx-hrms.onrender.com';
+  return {
   base: process.env.VITE_BASE ?? '/',
   plugins: [react(), tailwindcss()],
   server: {
@@ -36,4 +38,5 @@ export default defineConfig(({ command }) => ({
       },
     },
   },
-}));
+};
+});

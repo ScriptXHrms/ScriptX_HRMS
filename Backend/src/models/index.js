@@ -409,8 +409,16 @@ const ledgerEntry = {
   notes: String,
   clientPaymentRef: ref('ClientPayment'),
   installmentDate: String,
+  /** 'client-advance' when the entry is kept in sync with a client payment's advance. */
+  entryType: { type: String, default: '' },
 };
-export const Income = model('Income', new Schema(ledgerEntry, opts));
+const incomeSchema = new Schema(ledgerEntry, opts);
+// At most one advance entry per client payment.
+incomeSchema.index(
+  { clientPaymentRef: 1, entryType: 1 },
+  { unique: true, partialFilterExpression: { entryType: 'client-advance' } },
+);
+export const Income = model('Income', incomeSchema);
 export const Expense = model('Expense', new Schema(ledgerEntry, opts));
 
 export const CLIENT_PAYMENT_TYPES = ['One Time', 'Monthly', 'Quarterly', 'Quartly', 'Half Yearly', 'Yearly', 'Full Payment', 'Recurring'];
@@ -421,6 +429,8 @@ export const ClientPayment = model(
     {
       client: { ...ref('Client'), required: [true, 'Client is required.'] },
       project: ref('Project'),
+      /** Account the advance was received in; it is posted to Income automatically. */
+      account: ref('FinanceAccount'),
       budget: { type: Number, default: 0 },
       amount: { type: Number, default: 0 },
       advance: { type: Number, default: 0 },

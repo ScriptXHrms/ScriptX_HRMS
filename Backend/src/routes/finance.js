@@ -7,6 +7,15 @@ import { dayKey } from '../utils/dates.js';
 import { badRequest, escapeRegex, notFound } from '../utils/http.js';
 import { encrypt } from '../utils/secrets.js';
 import {
+  CLIENT_ADVANCE,
+  clientPaymentStatus,
+  removeClientAdvanceIncome,
+  removeLedgerFromBankStatement,
+  syncClientPaymentIncome,
+  syncLedgerToBankStatement,
+  syncMissingClientAdvances,
+} from '../utils/clientPaymentIncome.js';
+import {
   accountPopulate,
   importBankStatements,
   bulkDeleteStatements,
@@ -37,45 +46,6 @@ function ledgerSummary(Model) {
     return { month, year, total: grandTotal };
   };
 }
-
-const syncLedgerToBankStatement = async (doc, isIncome) => {
-  try {
-    if (!doc || !doc.account) return;
-    const type = isIncome ? 'Credit' : 'Debit';
-    const accountType = isIncome ? 'Income' : 'Expense';
-    const narration = doc.narration || doc.description || doc.source || (isIncome ? 'Income' : 'Expense');
-    const ledger = doc.source || (isIncome ? 'Income' : 'Expense');
-    const notes = doc.notes || doc.description || '';
-    const date = doc.date || (doc.month ? `${doc.month}-01` : dayKey());
-
-    await BankStatement.findOneAndUpdate(
-      { sourceRef: doc._id },
-      {
-        date,
-        account: doc.account,
-        amount: Number(doc.amount) || 0,
-        type,
-        accountType,
-        narration,
-        ledger,
-        notes,
-        sourceRef: doc._id,
-        sourceModel: isIncome ? 'Income' : 'Expense',
-      },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
-    );
-  } catch (err) {
-    console.error(`Error syncing ${isIncome ? 'Income' : 'Expense'} to BankStatement:`, err);
-  }
-};
-
-const removeLedgerFromBankStatement = async (doc) => {
-  try {
-    if (doc?._id) await BankStatement.deleteMany({ sourceRef: doc._id });
-  } catch (err) {
-    console.error('Error removing synced BankStatement:', err);
-  }
-};
 
 export const syncUnsyncedLedgers = async () => {
   try {
@@ -178,6 +148,7 @@ const incomeRouter = Router();
 
 incomeRouter.get('/', view, async (req, res, next) => {
   try {
+    await syncMissingClientAdvances();
     const filter = {};
     if (req.query.account) filter.account = req.query.account;
     if (req.query.month) filter.month = req.query.month;
@@ -289,6 +260,18 @@ incomeRouter.put('/:id', manage, async (req, res, next) => {
     });
     await doc.save();
     await syncLedgerToBankStatement(doc, true);
+
+    // An advance entry mirrors its client payment, so carry the edit back there.
+    if (doc.entryType === CLIENT_ADVANCE && doc.clientPaymentRef) {
+      const cp = await ClientPayment.findById(doc.clientPaymentRef);
+      if (cp) {
+        cp.advance = doc.amount;
+        cp.account = doc.account;
+        cp.status = clientPaymentStatus(cp);
+        await cp.save();
+      }
+    }
+
     const item = await Income.findById(doc._id).populate(accountPopulate).lean();
     res.json({ item });
   } catch (err) {
@@ -301,7 +284,15 @@ incomeRouter.delete('/:id', manage, async (req, res, next) => {
     const doc = await Income.findById(req.params.id);
     if (!doc) throw notFound();
 
-    if (doc.clientPaymentRef) {
+    if (doc.clientPaymentRef && doc.entryType === CLIENT_ADVANCE) {
+      // Deleting the advance entry clears the advance on the client payment.
+      const cp = await ClientPayment.findById(doc.clientPaymentRef);
+      if (cp) {
+        cp.advance = 0;
+        cp.status = clientPaymentStatus(cp);
+        await cp.save();
+      }
+    } else if (doc.clientPaymentRef) {
       try {
         const cp = await ClientPayment.findById(doc.clientPaymentRef);
         if (cp && cp.payments?.length) {
@@ -374,12 +365,18 @@ function buildScheduleSummary(data) {
   return pt;
 }
 
+// Opening the Client Payments list also backfills any received money missing from Income.
+router.get('/payments', view, async (req, res, next) => {
+  await syncMissingClientAdvances();
+  next();
+});
 router.use('/payments', crudRouter(ClientPayment, {
   filterFields: ['client', 'project', 'status', 'paymentType'],
   populate: [{ path: 'client', select: 'client_name company_name' }, { path: 'project', select: 'name' }],
   writable: [
     'client',
     'project',
+    'account',
     'budget',
     'amount',
     'advance',
@@ -431,6 +428,10 @@ router.use('/payments', crudRouter(ClientPayment, {
       scheduleSummary,
     };
   },
+  // Advance and installments received here are posted to Income (and the bank statement) automatically.
+  afterCreate: (doc) => syncClientPaymentIncome(doc._id),
+  afterUpdate: (doc) => syncClientPaymentIncome(doc._id),
+  afterDelete: (doc) => removeClientAdvanceIncome(doc._id),
 }));
 
 /* ---- Bank statement ---- */

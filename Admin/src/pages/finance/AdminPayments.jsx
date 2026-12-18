@@ -106,7 +106,7 @@ export default function AdminPayments() {
   const canManage = can('finance', 'manage');
   const toast = useToast();
 
-  const { clients = [], projects = [] } = useLookups(['clients', 'projects']);
+  const { clients = [], projects = [], accounts = [] } = useLookups(['clients', 'projects', 'accounts']);
 
   // Filters state
   const [filterClient, setFilterClient] = useState('');
@@ -301,6 +301,16 @@ export default function AdminPayments() {
       { name: 'budget', label: 'Budget', type: 'number', required: true, min: 0 },
       { name: 'amount', label: 'Amount', type: 'number', required: true, min: 0 },
       { name: 'advance', label: 'Advance (optional)', type: 'number', min: 0 },
+      {
+        name: 'account',
+        label: 'Received in account',
+        type: 'select',
+        required: true,
+        options: toOptions(accounts),
+        placeholder: 'Select an account',
+        hint: 'The advance is added to the Income list automatically.',
+        show: (v) => Number(v.advance) > 0,
+      },
       { name: 'paymentType', label: 'Payment type', type: 'select', required: true, options: PAYMENT_TYPES },
 
       // --- One Time Schedule ---
@@ -420,7 +430,7 @@ export default function AdminPayments() {
       { name: 'gst', label: 'GST', type: 'checkbox', checkboxLabel: 'GST applicable', span: 2 },
       { name: 'notes', label: 'Notes', type: 'textarea', span: 2 },
     ],
-    [clients, projects],
+    [clients, projects, accounts],
   );
 
   const defaults = {
@@ -428,6 +438,7 @@ export default function AdminPayments() {
     budget: '',
     amount: '',
     advance: '',
+    account: accounts[0]?._id || '',
     oneTimeMonth: MONTHS[new Date().getMonth()],
     oneTimeDay: String(new Date().getDate()),
     monthlyMonth: 'Every Month',
@@ -455,6 +466,7 @@ export default function AdminPayments() {
     budget: item.budget !== undefined && item.budget !== null ? item.budget : (item.amount ?? ''),
     amount: item.amount !== undefined && item.amount !== null ? item.amount : (item.budget ?? ''),
     advance: item.advance ?? '',
+    account: idOf(item.account) || accounts[0]?._id || '',
   });
 
   const save = async (values) => {
@@ -466,14 +478,15 @@ export default function AdminPayments() {
       budget,
       amount,
       advance,
+      account: idOf(values.account) || '',
       scheduleSummary: formatScheduleSummary(values),
     };
     if (modal.item) {
       await api.put(`/finance/payments/${modal.item._id}`, payload);
-      toast.success('Payment updated successfully');
+      toast.success(advance > 0 ? 'Payment updated — advance synced to Income' : 'Payment updated successfully');
     } else {
       await api.post('/finance/payments', payload);
-      toast.success('Payment added successfully');
+      toast.success(advance > 0 ? 'Payment added — advance recorded in Income' : 'Payment added successfully');
     }
     setModal({ open: false, item: null });
     reload();

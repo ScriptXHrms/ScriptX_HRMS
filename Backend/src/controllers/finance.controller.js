@@ -17,6 +17,7 @@ import { dayKey, isDayKey, monthRange, parseMonth, shiftDay } from '../utils/dat
 import { badRequest, notFound } from '../utils/http.js';
 import { applyOverrides, payFor } from '../utils/payroll.js';
 import { decrypt } from '../utils/secrets.js';
+import { CLIENT_ADVANCE } from '../utils/clientPaymentIncome.js';
 
 export const accountPopulate = { path: 'account', select: 'name accountType' };
 
@@ -216,15 +217,39 @@ export const getFinancialOverview = async (req, res) => {
   const clientPaymentsTotalBudget = clientPayments.reduce((sum, cp) => sum + (Number(cp.budget ?? cp.amount) || 0), 0);
   let clientPaymentsTotalReceived = 0;
   let clientPaymentsMonthReceived = 0;
+  // Received money that is not already an Income entry (so inflow isn't counted twice).
+  let clientPaymentsUnbookedTotal = 0;
   const clientPaymentReceipts = [];
+
+  // Advances and confirmed installments are posted to Income; remember which.
+  const advanceBooked = new Set();
+  const installmentBooked = new Map();
+  for (const i of allIncomes) {
+    if (!i.clientPaymentRef) continue;
+    const cpId = String(i.clientPaymentRef);
+    if (i.entryType === CLIENT_ADVANCE) {
+      advanceBooked.add(cpId);
+    } else {
+      const key = `${cpId}|${i.date}|${Number(i.amount) || 0}`;
+      installmentBooked.set(key, (installmentBooked.get(key) || 0) + 1);
+    }
+  }
 
   for (const cp of clientPayments) {
     const cpReceived =
       (Number(cp.advance) || 0) + (cp.payments || []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
     clientPaymentsTotalReceived += cpReceived;
+    if (!advanceBooked.has(String(cp._id))) clientPaymentsUnbookedTotal += Number(cp.advance) || 0;
 
     for (const p of cp.payments || []) {
       const amt = Number(p.amount) || 0;
+      const key = `${cp._id}|${p.date}|${amt}`;
+      if (installmentBooked.get(key)) {
+        // Already listed (and totalled) as an Income entry.
+        installmentBooked.set(key, installmentBooked.get(key) - 1);
+        continue;
+      }
+      clientPaymentsUnbookedTotal += amt;
       if (p.date && p.date.startsWith(currentMonthKey)) {
         clientPaymentsMonthReceived += amt;
       }
@@ -256,7 +281,7 @@ export const getFinancialOverview = async (req, res) => {
 
   // 7. High-level aggregates
   const totalInflowMonth = incomeThisMonth + clientPaymentsMonthReceived;
-  const totalInflowTotal = incomeTotal + clientPaymentsTotalReceived;
+  const totalInflowTotal = incomeTotal + clientPaymentsUnbookedTotal;
 
   const totalOutflowMonth = expenseThisMonth + payrollData.net + subsMonthlyCost;
   const totalOutflowTotal = expenseTotal + payrollData.paid + subsMonthlyCost;

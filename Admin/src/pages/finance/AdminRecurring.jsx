@@ -25,7 +25,7 @@ function Sparkline({ color = '#10B981', trend = 'up' }) {
       ? 'M 0,28 C 20,24 35,32 50,18 C 65,10 80,22 100,8'
       : 'M 0,10 C 20,14 35,8 50,22 C 65,30 80,18 100,32';
   return (
-    <svg className="h-9 w-20 shrink-0 overflow-visible" viewBox="0 0 100 40" preserveAspectRatio="none">
+    <svg className="h-8 w-16 shrink-0" viewBox="-2 -2 104 44" preserveAspectRatio="none" aria-hidden="true">
       <path d={d} fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -225,7 +225,35 @@ function DonutSkeleton() {
 
 function KpiAmount({ loading, value }) {
   if (loading) return <span className="mt-1 block h-7 w-28 animate-pulse rounded-lg bg-slate-100" />;
-  return <span className="block text-xl font-black text-slate-900 sm:text-2xl tabular-nums">{formatMoney(value)}</span>;
+  return (
+    <span className="block truncate text-2xl font-black leading-tight text-slate-900 tabular-nums" title={formatMoney(value)}>
+      {formatMoney(value)}
+    </span>
+  );
+}
+
+/* ---------------- KPI Card: icon + label + sparkline on top, amount below, details in the footer ---------------- */
+function KpiCard({ icon: Icon, iconSize = 20, iconClass, label, loading, value, sparkColor, sparkTrend, children }) {
+  return (
+    <div className="flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border border-slate-100 bg-white p-5 shadow-[0_2px_14px_rgba(0,0,0,0.03)]">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className={cx('flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl', iconClass)}>
+            <Icon size={iconSize} />
+          </div>
+          <span className="text-[11px] font-semibold leading-snug tracking-wide text-slate-400">{label}</span>
+        </div>
+        <Sparkline color={sparkColor} trend={sparkTrend} />
+      </div>
+      <div className="mt-3">
+        <KpiAmount loading={loading} value={value} />
+      </div>
+      {/* mt-auto keeps the footers aligned across cards of one row */}
+      <div className="mt-auto pt-3">
+        <div className="flex flex-col gap-0.5 border-t border-slate-100/80 pt-2.5">{children}</div>
+      </div>
+    </div>
+  );
 }
 
 /* ---------------- Donut Chart Component ---------------- */
@@ -355,123 +383,88 @@ export default function AdminRecurring() {
       </div>
 
       {/* ---------------- 1. EXECUTIVE KPI SUMMARY CARDS ---------------- */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {/* Card 1: Net Balance (Profit) */}
-        <div className="relative flex flex-col justify-between rounded-3xl border border-slate-100 bg-white p-5 shadow-[0_2px_14px_rgba(0,0,0,0.03)]">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div
-                className={cx(
-                  'flex h-11 w-11 items-center justify-center rounded-2xl',
-                  isNetPositive ? 'bg-emerald-100/70 text-emerald-600' : 'bg-rose-100/70 text-rose-600',
-                )}
-              >
-                <Scale size={20} />
-              </div>
-              <div>
-                <span className="block text-[11px] font-semibold tracking-wide text-slate-400">Net Balance (Profit)</span>
-                <KpiAmount loading={isLoading} value={netBalanceVal} />
-              </div>
-            </div>
-            <Sparkline color={isNetPositive ? '#10B981' : '#F43F5E'} trend={isNetPositive ? 'up' : 'down'} />
+      {/* 2 per row on tablets and laptops (the sidebar takes 272px); 4 per row only on wide screens. */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
+        <KpiCard
+          icon={Scale}
+          iconClass={isNetPositive ? 'bg-emerald-100/70 text-emerald-600' : 'bg-rose-100/70 text-rose-600'}
+          label="Net Balance (Profit)"
+          loading={isLoading}
+          value={netBalanceVal}
+          sparkColor={isNetPositive ? '#10B981' : '#F43F5E'}
+          sparkTrend={isNetPositive ? 'up' : 'down'}
+        >
+          <div className="flex items-center gap-1.5 text-[11px] font-bold">
+            <span className={isNetPositive ? 'text-emerald-600 font-extrabold' : 'text-rose-600 font-extrabold'}>
+              {isNetPositive ? '↑ Surplus' : '↓ Deficit'}
+            </span>
+            <span className="text-slate-400 font-medium">• This Month</span>
           </div>
-          <div className="mt-3 pt-2.5 border-t border-slate-100/80 flex flex-col gap-0.5">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold">
-              <span className={isNetPositive ? 'text-emerald-600 font-extrabold' : 'text-rose-600 font-extrabold'}>
-                {isNetPositive ? '↑ Surplus' : '↓ Deficit'}
-              </span>
-              <span className="text-slate-400 font-medium">• This Month</span>
-            </div>
-            <div className="text-[11px] font-medium text-slate-500 tabular-nums">
-              Inflow ({formatMoney(totalInflowVal)}) - Outflow ({formatMoney(totalOutflowVal)})
-            </div>
+          <div className="text-[11px] font-medium text-slate-500 tabular-nums">
+            Inflow ({formatMoney(totalInflowVal)}) − Outflow ({formatMoney(totalOutflowVal)})
           </div>
-        </div>
+        </KpiCard>
 
-        {/* Card 2: Total Inflow / Revenue */}
-        <div className="relative flex flex-col justify-between rounded-3xl border border-slate-100 bg-white p-5 shadow-[0_2px_14px_rgba(0,0,0,0.03)]">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-100/70 text-emerald-600">
-                <ArrowUpRight size={22} />
-              </div>
-              <div>
-                <span className="block text-[11px] font-semibold tracking-wide text-slate-400">Total Inflow / Revenue</span>
-                <KpiAmount loading={isLoading} value={totalInflowVal} />
-              </div>
-            </div>
-            <Sparkline color="#10B981" trend="up" />
+        <KpiCard
+          icon={ArrowUpRight}
+          iconSize={22}
+          iconClass="bg-emerald-100/70 text-emerald-600"
+          label="Total Inflow / Revenue"
+          loading={isLoading}
+          value={totalInflowVal}
+          sparkColor="#10B981"
+          sparkTrend="up"
+        >
+          <div className="flex items-center gap-1 text-[11px] font-bold text-emerald-600">
+            <span>↑</span>
+            <span>Income + Client Payments</span>
           </div>
-          <div className="mt-3 pt-2.5 border-t border-slate-100/80 flex flex-col gap-0.5">
-            <div className="flex items-center gap-1 text-[11px] font-bold text-emerald-600">
-              <span>↑</span>
-              <span>Income + Client Payments</span>
-            </div>
-            <div className="text-[11px] font-medium text-slate-500 tabular-nums">
-              Income: {formatMoney(incomeVal)} + Client Payments: {formatMoney(clientPaymentsMonthVal)}
-            </div>
+          <div className="text-[11px] font-medium text-slate-500 tabular-nums">
+            Income: {formatMoney(incomeVal)} + Client Payments: {formatMoney(clientPaymentsMonthVal)}
           </div>
-        </div>
+        </KpiCard>
 
-        {/* Card 3: Total Outflow (Spending) */}
-        <div className="relative flex flex-col justify-between rounded-3xl border border-slate-100 bg-white p-5 shadow-[0_2px_14px_rgba(0,0,0,0.03)]">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-100/70 text-rose-500">
-                <CreditCard size={20} />
-              </div>
-              <div>
-                <span className="block text-[11px] font-semibold tracking-wide text-slate-400">Total Outflow (Spending)</span>
-                <KpiAmount loading={isLoading} value={totalOutflowVal} />
-              </div>
-            </div>
-            <Sparkline color="#F43F5E" trend="down" />
+        <KpiCard
+          icon={CreditCard}
+          iconClass="bg-rose-100/70 text-rose-500"
+          label="Total Outflow (Spending)"
+          loading={isLoading}
+          value={totalOutflowVal}
+          sparkColor="#F43F5E"
+          sparkTrend="down"
+        >
+          <div className="text-[11px] font-bold text-rose-500">Payroll + Expenses + Subscriptions</div>
+          <div className="text-[11px] font-medium text-slate-500 tabular-nums">
+            Payroll: {formatMoney(payrollVal)} + Expenses: {formatMoney(expenseVal)} + Subscriptions: {formatMoney(subsVal)}
           </div>
-          <div className="mt-3 pt-2.5 border-t border-slate-100/80 flex flex-col gap-0.5">
-            <div className="flex items-center gap-1 text-[11px] font-bold text-rose-500">
-              <span>Payroll + Expenses + Subscriptions</span>
-            </div>
-            <div className="text-[11px] font-medium text-slate-500 tabular-nums">
-              Payroll: {formatMoney(payrollVal)} + Expenses: {formatMoney(expenseVal)} + Subscriptions: {formatMoney(subsVal)}
-            </div>
-          </div>
-        </div>
+        </KpiCard>
 
-        {/* Card 4: Pending Receivables */}
-        <div className="relative flex flex-col justify-between rounded-3xl border border-slate-100 bg-white p-5 shadow-[0_2px_14px_rgba(0,0,0,0.03)]">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-100/70 text-amber-600">
-                <CircleDollarSign size={20} />
-              </div>
-              <div>
-                <span className="block text-[11px] font-semibold tracking-wide text-slate-400">Pending Receivables</span>
-                <KpiAmount loading={isLoading} value={pendingReceivablesVal} />
-              </div>
-            </div>
-            <Sparkline color="#F59E0B" trend="up" />
+        <KpiCard
+          icon={CircleDollarSign}
+          iconClass="bg-amber-100/70 text-amber-600"
+          label="Pending Receivables"
+          loading={isLoading}
+          value={pendingReceivablesVal}
+          sparkColor="#F59E0B"
+          sparkTrend="up"
+        >
+          <div className="text-[11px] font-bold text-amber-600">Client Project Balances Due</div>
+          <div className="text-[11px] font-medium text-slate-500 tabular-nums">
+            Budget: {formatMoney(budgetVal)} • Received: {formatMoney(clientPaymentsVal)}
           </div>
-          <div className="mt-3 pt-2.5 border-t border-slate-100/80 flex flex-col gap-0.5">
-            <div className="flex items-center gap-1 text-[11px] font-bold text-amber-600">
-              <span>Client Project Balances Due</span>
-            </div>
-            <div className="text-[11px] font-medium text-slate-500 tabular-nums">
-              Budget: {formatMoney(budgetVal)} • Received: {formatMoney(clientPaymentsVal)}
-            </div>
-          </div>
-        </div>
+        </KpiCard>
       </div>
 
       {/* ---------------- 2. MIDDLE ROW: SPENDING & INFLOW OVERVIEW & OUTFLOW BREAKDOWN ---------------- */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         {/* SPENDING & INFLOW OVERVIEW (7 cols on lg) */}
-        <div className="rounded-3xl border border-slate-100 bg-white p-6 shadow-[0_2px_14px_rgba(0,0,0,0.03)] lg:col-span-7">
-          <div className="flex items-center justify-between pb-4">
+        <div className="rounded-3xl border border-slate-100 bg-white p-6 shadow-[0_2px_14px_rgba(0,0,0,0.03)] min-w-0 xl:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-4">
             <div className="flex items-center gap-2">
-              <BarChart2 size={18} className="text-emerald-600" />
+              <BarChart2 size={18} className="shrink-0 text-emerald-600" />
               <h2 className="text-sm font-bold text-slate-900">Cashflow Trend (Inflow vs Outflow)</h2>
             </div>
-            <div className="flex items-center gap-4 text-xs font-semibold">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 whitespace-nowrap text-xs font-semibold">
               <span className="flex items-center gap-1.5 text-slate-600">
                 <span className="h-2 w-2 rounded-full bg-emerald-500" />
                 Inflow (Revenue)
@@ -490,22 +483,22 @@ export default function AdminRecurring() {
         </div>
 
         {/* EXPENSE BREAKDOWN (5 cols on lg) */}
-        <div className="rounded-3xl border border-slate-100 bg-white p-6 shadow-[0_2px_14px_rgba(0,0,0,0.03)] lg:col-span-5">
-          <div className="flex items-center justify-between pb-2">
+        <div className="rounded-3xl border border-slate-100 bg-white p-6 shadow-[0_2px_14px_rgba(0,0,0,0.03)] min-w-0 xl:col-span-5">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pb-2">
             <h2 className="text-sm font-bold text-slate-900">Company Outflow Breakdown</h2>
             <span className="text-xs text-slate-400">Monthly Share</span>
           </div>
-          <div className="mt-4 flex flex-col items-center justify-between gap-4 sm:flex-row lg:flex-col xl:flex-row">
+          <div className="mt-4 flex flex-col items-center gap-6 sm:flex-row sm:justify-center xl:flex-col 2xl:flex-row">
             {isLoading ? <DonutSkeleton /> : <ExpenseDonut total={totalOutflowVal} slices={donutSlices} />}
-            <div className="w-full space-y-3 sm:w-auto xl:w-48">
+            <div className="w-full min-w-0 max-w-[16rem] space-y-3 sm:flex-1 xl:flex-none 2xl:flex-1">
               {donutSlices.map((item) => (
                 <div key={item.name} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs font-semibold">
-                    <span className="flex items-center gap-2 text-slate-600">
-                      <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: item.color }} />
-                      {item.name}
+                  <div className="flex items-center justify-between gap-3 text-xs font-semibold">
+                    <span className="flex min-w-0 items-center gap-2 text-slate-600">
+                      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: item.color }} />
+                      <span className="truncate">{item.name}</span>
                     </span>
-                    <span className="font-bold text-slate-900">{isLoading ? '–' : `${item.pct}%`}</span>
+                    <span className="shrink-0 font-bold text-slate-900 tabular-nums">{isLoading ? '–' : `${item.pct}%`}</span>
                   </div>
                   {!isLoading && item.amount !== undefined && (
                     <div className="pl-4 text-[11px] font-semibold text-slate-400 tabular-nums">
@@ -521,11 +514,12 @@ export default function AdminRecurring() {
 
       {/* ---------------- 4. BOTTOM ROW: RECENT FINANCIAL TRANSACTIONS ---------------- */}
       <div className="rounded-3xl border border-slate-100 bg-white p-6 shadow-[0_2px_14px_rgba(0,0,0,0.03)]">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
-          <div className="flex items-center gap-2">
-            <Receipt size={18} className="text-emerald-600" />
-            <h2 className="text-sm font-bold text-slate-900">Recent Financial Activity</h2>
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">
+        {/* Title row above the filter chips until the card is wide enough for both on one line. */}
+        <div className="flex flex-col gap-3 pb-4 border-b border-slate-100 2xl:flex-row 2xl:items-center 2xl:justify-between">
+          <div className="flex shrink-0 items-center gap-2">
+            <Receipt size={18} className="shrink-0 text-emerald-600" />
+            <h2 className="whitespace-nowrap text-sm font-bold text-slate-900">Recent Financial Activity</h2>
+            <span className="whitespace-nowrap rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">
               {allTxList.length} Total
             </span>
           </div>
@@ -557,7 +551,7 @@ export default function AdminRecurring() {
             <button
               type="button"
               onClick={() => setShowAllTransactions(true)}
-              className="ml-2 text-xs font-bold text-emerald-600 hover:text-emerald-700 transition"
+              className="ml-2 whitespace-nowrap text-xs font-bold text-emerald-600 hover:text-emerald-700 transition"
             >
               View Full History →
             </button>
@@ -688,7 +682,7 @@ export default function AdminRecurring() {
                 placeholder="Search transactions…"
                 value={searchFilter}
                 onChange={(e) => setSearchFilter(e.target.value)}
-                className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-emerald-500 w-48"
+                className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-emerald-500 w-full sm:w-48"
               />
             </div>
 
